@@ -44,14 +44,14 @@
       return u.master || nomesNuvem.indexOf(u.usuario.toLowerCase()) < 0;
     }).concat(usuariosNuvem.filter(function (u) {
       // HullBr já aparece como administrador padrão: não duplicar
-      return u.usuario.toLowerCase() !== "hullbr";
+      return u.usuario.toLowerCase() !== "hullbr" && u.usuario.toLowerCase() !== "douglas";
     }));
     todos.forEach(function (u) {
       var li = document.createElement("li");
       var texto = document.createElement("span");
       texto.textContent = u.usuario + " — " + rotulo(u);
       li.appendChild(texto);
-      if (!u.master && u.usuario.toLowerCase() !== "hullbr") {
+      if (!u.master && u.usuario.toLowerCase() !== "hullbr" && u.usuario.toLowerCase() !== "douglas") {
         var acoes = document.createElement("span");
         acoes.className = "admin-acoes";
         var btnEditar = document.createElement("button");
