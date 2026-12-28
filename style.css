@@ -504,3 +504,43 @@ img, video, iframe { max-width: 100%; }
 @media (min-width: 760px) and (max-width: 1199px) {
   .filmes { grid-template-columns: 1fr 1fr; }
 }
+
+/* Menu: Início + cadeado administrativo */
+.menu { display: flex; align-items: center; gap: 0.4rem; }
+.menu-cadeado {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 999px;
+  color: var(--branco);
+}
+.menu-cadeado:hover { background: rgba(255, 255, 255, 0.14); }
+
+/* Área Administrativa */
+.admin-grade {
+  display: grid; grid-template-columns: 1fr; gap: 1.4rem;
+  align-items: start; margin-top: 1.4rem;
+}
+@media (min-width: 860px) {
+  .admin-grade { grid-template-columns: 420px 1fr; }
+}
+.admin-form, .admin-lista-caixa { margin: 0; max-width: none; width: 100%; }
+.admin-permissoes {
+  margin-top: 1.1rem; padding: 0.9rem 1rem;
+  border: 1px solid #cfdde0; border-radius: 10px;
+}
+.admin-permissoes legend { font-weight: 700; font-size: 0.9rem; padding: 0 0.4rem; }
+.admin-permissoes label {
+  display: flex; align-items: center; gap: 0.55rem;
+  margin: 0.55rem 0; font-weight: 500; cursor: pointer;
+}
+.admin-permissoes input[type="checkbox"] {
+  width: 19px; height: 19px; accent-color: #063c46;
+}
+.admin-acoes { display: inline-flex; gap: 1rem; }
+.admin-editar {
+  border: 0; background: none; color: #063c46;
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.admin-cancelar {
+  margin-top: 0.7rem; width: 100%;
+  border: 1px solid #063c46; color: #063c46; background: transparent;
+}

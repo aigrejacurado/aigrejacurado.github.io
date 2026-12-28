@@ -1,0 +1,165 @@
+// Área Administrativa — gestão de usuários (só permissão Administrador).
+(function () {
+  "use strict";
+  var Auth = window.IgrejaAuth;
+  var elLogin = document.getElementById("admin-login");
+  var elArea = document.getElementById("admin-area");
+  var editando = null; // nome do usuário em edição
+
+  function rotulo(u) {
+    if (u.master) return "Administrador (padrão)";
+    var partes = [];
+    if (u.permissoes.forja) partes.push("Forja");
+    if (u.permissoes.bae) partes.push("BAE");
+    if (u.permissoes.admin) partes.push("Administrador");
+    return partes.join(" + ") || "Sem permissões";
+  }
+
+  function mostrarArea(usuario) {
+    elLogin.hidden = true;
+    elArea.hidden = false;
+    document.getElementById("admin-quem").textContent = usuario.usuario;
+    document.getElementById("admin-papel").textContent = "Administrador";
+    montarLista();
+  }
+
+  function montarLista() {
+    var lista = document.getElementById("admin-lista");
+    lista.innerHTML = "";
+    Auth.todosUsuarios().forEach(function (u) {
+      var li = document.createElement("li");
+      var texto = document.createElement("span");
+      texto.textContent = u.usuario + " — " + rotulo(u);
+      li.appendChild(texto);
+      if (!u.master) {
+        var acoes = document.createElement("span");
+        acoes.className = "admin-acoes";
+        var btnEditar = document.createElement("button");
+        btnEditar.type = "button";
+        btnEditar.className = "admin-editar";
+        btnEditar.textContent = "Editar";
+        btnEditar.addEventListener("click", function () { iniciarEdicao(u); });
+        var btnRemover = document.createElement("button");
+        btnRemover.type = "button";
+        btnRemover.className = "forja-remover";
+        btnRemover.textContent = "Excluir";
+        btnRemover.addEventListener("click", function () {
+          if (!confirm("Excluir o usuário " + u.usuario + "?")) return;
+          Auth.salvarUsuarios(Auth.lerUsuarios().filter(function (x) {
+            return x.usuario.toLowerCase() !== u.usuario.toLowerCase();
+          }));
+          if (editando === u.usuario) cancelarEdicao();
+          montarLista();
+        });
+        acoes.appendChild(btnEditar);
+        acoes.appendChild(btnRemover);
+        li.appendChild(acoes);
+      }
+      lista.appendChild(li);
+    });
+  }
+
+  function iniciarEdicao(u) {
+    editando = u.usuario;
+    document.getElementById("form-titulo").textContent = "Editar usuário";
+    document.getElementById("novo-usuario").value = u.usuario;
+    document.getElementById("nova-senha").value = "";
+    document.getElementById("senha-dica").textContent = "(deixe em branco para manter a atual)";
+    document.getElementById("perm-forja").checked = !!u.permissoes.forja;
+    document.getElementById("perm-bae").checked = !!u.permissoes.bae;
+    document.getElementById("perm-admin").checked = !!u.permissoes.admin;
+    document.getElementById("btn-salvar").textContent = "Salvar alterações";
+    document.getElementById("btn-cancelar").hidden = false;
+    document.getElementById("form-usuario").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function cancelarEdicao() {
+    editando = null;
+    document.getElementById("form-usuario").reset();
+    document.getElementById("form-titulo").textContent = "Criar usuário";
+    document.getElementById("senha-dica").textContent = "";
+    document.getElementById("btn-salvar").textContent = "Criar usuário";
+    document.getElementById("btn-cancelar").hidden = true;
+  }
+  document.getElementById("btn-cancelar").addEventListener("click", cancelarEdicao);
+
+  document.getElementById("form-usuario").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var atual = Auth.sessaoAtual();
+    if (!Auth.temPermissao(atual, "admin")) return;
+    var nome = document.getElementById("novo-usuario").value.trim();
+    var senha = document.getElementById("nova-senha").value;
+    var permissoes = {
+      forja: document.getElementById("perm-forja").checked,
+      bae: document.getElementById("perm-bae").checked,
+      admin: document.getElementById("perm-admin").checked
+    };
+    var erro = document.getElementById("usuario-erro");
+    var ok = document.getElementById("usuario-ok");
+    erro.hidden = true; ok.hidden = true;
+    if (!nome) return;
+
+    var existente = Auth.acharUsuario(nome);
+    if (!editando && existente) {
+      erro.textContent = "Já existe um usuário com esse nome.";
+      erro.hidden = false;
+      return;
+    }
+    if (editando && existente && existente.usuario.toLowerCase() !== editando.toLowerCase()) {
+      erro.textContent = "Já existe outro usuário com esse nome.";
+      erro.hidden = false;
+      return;
+    }
+    if (!editando && !senha) {
+      erro.textContent = "Informe uma senha para o novo usuário.";
+      erro.hidden = false;
+      return;
+    }
+
+    var salvar = function (hash) {
+      var lista = Auth.lerUsuarios();
+      if (editando) {
+        lista = lista.map(function (x) {
+          if (x.usuario.toLowerCase() !== editando.toLowerCase()) return x;
+          return { usuario: nome, hash: hash || x.hash, permissoes: permissoes };
+        });
+        ok.textContent = "Usuário " + nome + " atualizado.";
+      } else {
+        lista.push({ usuario: nome, hash: hash, permissoes: permissoes });
+        ok.textContent = "Usuário " + nome + " criado.";
+      }
+      Auth.salvarUsuarios(lista);
+      ok.hidden = false;
+      cancelarEdicao();
+      montarLista();
+    };
+
+    if (senha) Auth.hashSenha(senha).then(salvar);
+    else salvar(null);
+  });
+
+  document.getElementById("form-login").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var erro = document.getElementById("login-erro");
+    var semPermissao = document.getElementById("login-sem-permissao");
+    erro.hidden = true; semPermissao.hidden = true;
+    Auth.entrar(
+      document.getElementById("login-usuario").value,
+      document.getElementById("login-senha").value
+    ).then(function (usuario) {
+      if (!usuario) { erro.hidden = false; return; }
+      if (!Auth.temPermissao(usuario, "admin")) { semPermissao.hidden = false; return; }
+      mostrarArea(usuario);
+    });
+  });
+
+  document.getElementById("admin-sair").addEventListener("click", function () {
+    Auth.sair();
+    elArea.hidden = true;
+    elLogin.hidden = false;
+    document.getElementById("form-login").reset();
+  });
+
+  var sessao = Auth.sessaoAtual();
+  if (sessao && Auth.temPermissao(sessao, "admin")) mostrarArea(sessao);
+})();

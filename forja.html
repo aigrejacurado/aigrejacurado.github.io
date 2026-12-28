@@ -22,9 +22,9 @@
     </a>
     <nav class="menu" aria-label="Navegação principal">
       <a href="index.html">Início</a>
-      <a href="filmes.html">Filmes Indicados</a>
-      <a class="ativo" href="forja.html">A Forja</a>
-      <a href="https://www.instagram.com/_aigreja/" target="_blank" rel="noopener">Instagram</a>
+      <a class="menu-cadeado" href="admin.html" aria-label="Área administrativa — gestão de usuários" title="Área administrativa">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z" fill="currentColor"/></svg>
+      </a>
     </nav>
   </header>
 
@@ -44,6 +44,7 @@
         <label for="login-senha">Senha</label>
         <input id="login-senha" type="password" required autocomplete="current-password">
         <p class="forja-erro" id="login-erro" hidden>Usuário ou senha incorretos.</p>
+        <p class="forja-erro" id="login-sem-permissao" hidden>Seu usuário não tem permissão para A Forja. Fale com um administrador.</p>
         <button class="botao botao-petroleo forja-entrar" type="submit">Entrar</button>
       </form>
     </section>
@@ -55,38 +56,12 @@
         <button class="botao botao-petroleo" id="forja-sair" type="button">Sair</button>
       </div>
 
-      <nav class="forja-abas" aria-label="Seções da Forja">
-        <button type="button" class="forja-aba ativa" data-aba="conteudo">Vídeos e apostilas</button>
-        <button type="button" class="forja-aba" data-aba="usuarios" id="aba-usuarios" hidden>Usuários</button>
-      </nav>
 
       <div id="painel-conteudo">
         <div class="forja-grade" id="forja-conteudo"></div>
         <p class="forja-vazio" id="forja-vazio">Ainda não há vídeos ou apostilas publicados. Em breve, novidades por aqui!</p>
       </div>
 
-      <div id="painel-usuarios" hidden>
-        <form id="form-usuario" class="forja-caixa forja-form-usuario" autocomplete="off">
-          <h2>Criar usuário</h2>
-          <label for="novo-usuario">Usuário</label>
-          <input id="novo-usuario" type="text" required>
-          <label for="nova-senha">Senha</label>
-          <input id="nova-senha" type="text" required>
-          <label for="novo-papel">Tipo de acesso</label>
-          <select id="novo-papel">
-            <option value="membro">Membro (só visualiza o conteúdo)</option>
-            <option value="admin">Administrador (também cria e administra usuários)</option>
-          </select>
-          <p class="forja-erro" id="usuario-erro" hidden></p>
-          <p class="forja-ok" id="usuario-ok" hidden></p>
-          <button class="botao botao-petroleo forja-entrar" type="submit">Criar usuário</button>
-        </form>
-
-        <div class="forja-caixa">
-          <h2>Usuários cadastrados</h2>
-          <ul class="forja-lista" id="forja-lista"></ul>
-        </div>
-      </div>
     </section>
   </main>
 
@@ -96,6 +71,7 @@
   </footer>
 
   <script src="script.js"></script>
-  <script src="forja.js"></script>
+  <script src="auth.js"></script>
+  <script src="area.js" data-area="forja"></script>
 </body>
 </html>
