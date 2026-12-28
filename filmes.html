@@ -42,19 +42,19 @@
 
     <section class="filmes" aria-label="Lista de filmes indicados">
       <article class="filme">
-        <div class="filme-topo" id="pitada-topo">
-          <button class="btn-assistir" id="pitada-abrir" type="button" aria-label="Assistir ao trailer de Uma Pitada de Açúcar">
+        <div class="filme-topo">
+          <button class="btn-assistir" type="button" data-trailer="MzNh8bTjHBA" data-titulo="Trailer oficial de Uma Pitada de Açúcar" aria-label="Assistir ao trailer de Uma Pitada de Açúcar">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
             <span>Assistir trailer</span>
           </button>
         </div>
-        <div class="player" id="pitada-player" hidden>
+        <div class="player" hidden>
           <div class="player-barra">
-            <button class="btn-acao" id="pitada-tela-cheia" type="button">⛶ Tela cheia</button>
-            <button class="btn-acao" id="pitada-fechar" type="button">✕ Fechar</button>
+            <button class="btn-acao btn-tela-cheia" type="button">⛶ Tela cheia</button>
+            <button class="btn-acao btn-fechar" type="button">✕ Fechar</button>
           </div>
-          <div class="player-video" id="pitada-video">
-            <iframe id="pitada-frame" title="Trailer oficial de Uma Pitada de Açúcar" src="" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <div class="player-video">
+            <iframe title="Trailer oficial de Uma Pitada de Açúcar" src="" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
           </div>
         </div>
         <div class="filme-corpo">
@@ -66,13 +66,26 @@
       </article>
 
       <article class="filme">
-        <div class="filme-topo" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+        <div class="filme-topo">
+          <button class="btn-assistir" type="button" data-trailer="lXh2rNl2wdQ" data-titulo="Trailer oficial de Gospel de Natal" aria-label="Assistir ao trailer de Gospel de Natal">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            <span>Assistir trailer</span>
+          </button>
+        </div>
+        <div class="player" hidden>
+          <div class="player-barra">
+            <button class="btn-acao btn-tela-cheia" type="button">⛶ Tela cheia</button>
+            <button class="btn-acao btn-fechar" type="button">✕ Fechar</button>
+          </div>
+          <div class="player-video">
+            <iframe title="Trailer oficial de Gospel de Natal" src="" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
         </div>
         <div class="filme-corpo">
           <h2>Gospel de Natal</h2>
           <p>Um drama natalino que acompanha a luta de um pastor para reconstruir a igreja da família em Nova York antes do Natal.</p>
           <p>Na trama, o pastor Isaac (Tank) se muda com a esposa, Rebecca (Fantasia Barrino), e a família para uma área conturbada da cidade a fim de assumir o templo herdado. Entre dívidas, ameaças de hipoteca, tentações e um adversário no caminho, ele precisa enfrentar dúvidas internas e buscar forças na fé, na oração e na união comunitária para não perder o espaço nem a própria família.</p>
+          <p class="filme-acao"><a class="botao botao-petroleo" href="https://www.netflix.com/title/82138246" target="_blank" rel="noopener">Assistir na Netflix</a></p>
         </div>
       </article>
     </section>
