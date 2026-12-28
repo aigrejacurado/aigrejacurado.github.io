@@ -80,16 +80,16 @@ h1, h2 { font-family: "Montserrat", "Inter", system-ui, sans-serif; }
 .capa img {
   display: block;
   width: 100%;
-  height: clamp(340px, 68svh, 620px);
+  height: clamp(480px, 92svh, 900px);
   object-fit: cover;
-  object-position: center 38%;
+  object-position: center center;
 }
 
 .capa::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(4, 42, 49, 0.08) 30%, rgba(4, 42, 49, 0.88) 100%);
+  background: linear-gradient(180deg, rgba(4, 42, 49, 0) 55%, rgba(4, 42, 49, 0.72) 100%);
 }
 
 .capa-texto {
@@ -339,3 +339,8 @@ footer {
 .filme-acao { margin-top: 1.3rem !important; }
 .botao-petroleo { background: var(--petroleo); color: var(--branco); }
 .botao-petroleo:hover { background: var(--petroleo-claro); }
+
+
+/* Página inicial: fachada em destaque, rodapé abaixo da dobra */
+.pagina-inicial { display: flex; flex-direction: column; min-height: 100svh; }
+.pagina-inicial main { flex: 1; }
