@@ -555,3 +555,13 @@ img, video, iframe { max-width: 100%; }
 .area-em-breve .botao:disabled { cursor: default; opacity: 0.85; }
 .forja-cartao .player { margin-bottom: 1rem; }
 .forja-cartao .botao { border: 0; font: inherit; }
+
+/* Formulário do administrador nas áreas restritas */
+.admin-form-conteudo { margin: 1.6rem 0 0; max-width: 560px; }
+.admin-form-conteudo select {
+  width: 100%; padding: 0.75rem 0.9rem;
+  border: 1px solid #cfdde0; border-radius: 10px;
+  font: inherit; background: #fbfdfe;
+}
+.conteudo-dica { margin-top: 0.9rem; font-size: 0.85rem; color: #5b737b; }
+.area-remover { display: block; margin-top: 0.8rem; }

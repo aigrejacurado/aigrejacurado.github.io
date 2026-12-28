@@ -23,6 +23,28 @@
              apostilas: vagas("apostila", "Apostila", 6) }
   };
   var CONTEUDO = CONTEUDOS[area] || { videos: [], apostilas: [] };
+  var CHAVE_CONTEUDO = "aigreja_conteudo_" + area;
+  var usuarioAtual = null;
+
+  function lerPersonalizados() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_CONTEUDO)) || []; }
+    catch (e) { return []; }
+  }
+  function salvarPersonalizados(lista) {
+    localStorage.setItem(CHAVE_CONTEUDO, JSON.stringify(lista));
+  }
+  // Converte link de compartilhamento do Drive para incorporação
+  function converterDrive(url, tipo) {
+    var m = url.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+    if (m) {
+      return tipo === "video"
+        ? "https://drive.google.com/file/d/" + m[1] + "/preview"
+        : "https://drive.google.com/file/d/" + m[1] + "/view";
+    }
+    var yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);
+    if (yt && tipo === "video") return "https://www.youtube-nocookie.com/embed/" + yt[1] + "?rel=0";
+    return url;
+  }
 
   var elLogin = document.getElementById(area + "-login");
   var elArea = document.getElementById(area + "-area");
@@ -78,6 +100,18 @@
       });
     }
     el.appendChild(botao);
+    if (item.personalizado && usuarioAtual && usuarioAtual.permissoes.admin) {
+      var remover = document.createElement("button");
+      remover.type = "button";
+      remover.className = "forja-remover area-remover";
+      remover.textContent = "Remover";
+      remover.addEventListener("click", function () {
+        if (!confirm("Remover \"" + item.titulo + "\"?")) return;
+        salvarPersonalizados(lerPersonalizados().filter(function (x) { return x.id !== item.id; }));
+        mostrarArea(usuarioAtual);
+      });
+      el.appendChild(remover);
+    }
     return el;
   }
 
@@ -88,12 +122,18 @@
   }
 
   function mostrarArea(usuario) {
+    usuarioAtual = usuario;
     elLogin.hidden = true;
     elArea.hidden = false;
+    // Formulário de adicionar conteúdo: só Administrador
+    document.getElementById("form-conteudo").hidden = !usuario.permissoes.admin;
     document.getElementById(area + "-quem").textContent = usuario.usuario;
     document.getElementById(area + "-papel").textContent = rotuloPermissoes(usuario);
-    montar(area + "-videos", CONTEUDO.videos);
-    montar(area + "-apostilas", CONTEUDO.apostilas);
+    var personalizados = lerPersonalizados();
+    var videos = personalizados.filter(function (x) { return x.tipo === "video"; });
+    var apostilas = personalizados.filter(function (x) { return x.tipo === "apostila"; });
+    montar(area + "-videos", videos.concat(CONTEUDO.videos.slice(videos.length)));
+    montar(area + "-apostilas", apostilas.concat(CONTEUDO.apostilas.slice(apostilas.length)));
   }
 
   function tentarMostrar(usuario) {
@@ -123,6 +163,37 @@
     elArea.hidden = true;
     elLogin.hidden = false;
     document.getElementById("form-login").reset();
+  });
+
+  document.getElementById("form-conteudo").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (!usuarioAtual || !usuarioAtual.permissoes.admin) return;
+    var tipo = document.getElementById("conteudo-tipo").value;
+    var titulo = document.getElementById("conteudo-titulo").value.trim();
+    var descricao = document.getElementById("conteudo-descricao").value.trim();
+    var urlBruta = document.getElementById("conteudo-url").value.trim();
+    var erro = document.getElementById("conteudo-erro");
+    var ok = document.getElementById("conteudo-ok");
+    erro.hidden = true; ok.hidden = true;
+    if (!titulo || !/^https:\/\//i.test(urlBruta)) {
+      erro.textContent = "Informe o título e um link válido (começando com https://).";
+      erro.hidden = false;
+      return;
+    }
+    var lista = lerPersonalizados();
+    lista.push({
+      id: Date.now().toString(36),
+      tipo: tipo,
+      titulo: titulo,
+      descricao: descricao,
+      url: converterDrive(urlBruta, tipo),
+      personalizado: true
+    });
+    salvarPersonalizados(lista);
+    ok.textContent = (tipo === "video" ? "Vídeo" : "Apostila") + " \"" + titulo + "\" adicionado(a).";
+    ok.hidden = false;
+    ev.target.reset();
+    mostrarArea(usuarioAtual);
   });
 
   tentarMostrar(Auth.sessaoAtual());
