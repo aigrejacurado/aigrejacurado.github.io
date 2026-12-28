@@ -47,8 +47,24 @@
     (function limpar(no) {
       Array.from(no.childNodes).forEach(function (filho) {
         if (filho.nodeType === 1) {
+          if (filho.tagName === "DIV") {
+            // Editor gera DIV por linha: vira parágrafo, mantendo as quebras
+            var paragrafo = document.createElement("p");
+            paragrafo.innerHTML = filho.innerHTML;
+            filho.replaceWith(paragrafo);
+            limpar(paragrafo);
+            return;
+          }
+          if (filho.tagName === "SPAN" || filho.tagName === "FONT") {
+            // Mantém o conteúdo formatado dentro do span, sem perder espaços
+            var frag = document.createDocumentFragment();
+            while (filho.firstChild) frag.appendChild(filho.firstChild);
+            filho.replaceWith(frag);
+            limpar(no);
+            return;
+          }
           if (!permitidas[filho.tagName]) {
-            filho.replaceWith(document.createTextNode(filho.textContent));
+            filho.replaceWith(document.createTextNode(" " + filho.textContent + " "));
             return;
           }
           Array.from(filho.attributes).forEach(function (attr) {
@@ -93,12 +109,12 @@
     var selo = item.tipo === "apostila" ? "Apostila" : "Vídeo";
     el.innerHTML =
       '<span class="forja-selo">' + selo + "</span>" +
-      "<h3></h3><p></p>" +
+      "<h3></h3><div class=\"cartao-descricao\"></div>" +
       '<div class="player" hidden><div class="player-video">' +
       '<iframe src="" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
       "</div></div>";
     el.querySelector("h3").textContent = item.titulo;
-    var desc = el.querySelector("p");
+    var desc = el.querySelector(".cartao-descricao");
     if (item.descricao) desc.innerHTML = limparHtml(item.descricao);
     else desc.textContent = item.url ? "" : "Em breve, novidades por aqui!";
 
