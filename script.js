@@ -8,7 +8,7 @@
 
   // Players dos trailers oficiais (Netflix, via YouTube)
   document.querySelectorAll(".filme").forEach(function (cartao) {
-    var abrir = cartao.querySelector("[data-trailer]");
+    var abrir = cartao.querySelector("[data-trailer], [data-embed]");
     if (!abrir) return;
 
     var topo = cartao.querySelector(".filme-topo");
@@ -18,8 +18,9 @@
 
     abrir.addEventListener("click", function () {
       frame.title = abrir.getAttribute("data-titulo") || "Trailer oficial";
-      frame.src = "https://www.youtube-nocookie.com/embed/" +
-        abrir.getAttribute("data-trailer") + "?autoplay=1&rel=0";
+      frame.src = abrir.getAttribute("data-embed") ||
+        ("https://www.youtube-nocookie.com/embed/" +
+          abrir.getAttribute("data-trailer") + "?autoplay=1&rel=0");
       topo.hidden = true;
       player.hidden = false;
     });
