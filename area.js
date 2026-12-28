@@ -1,4 +1,4 @@
-// Área restrita (Forja / BAE): só após autenticação e com a permissão
+// Área restrita (Forja / BAI): só após autenticação e com a permissão
 // da área (Administrador acessa qualquer uma). Vídeos tocam no player
 // embutido; apostilas abrem em nova aba. Vagas sem URL mostram "Em breve".
 (function () {
@@ -101,7 +101,7 @@
     if (u.permissoes.admin) return "Administrador";
     var partes = [];
     if (u.permissoes.forja) partes.push("Forja");
-    if (u.permissoes.bae) partes.push("BAE");
+    if (u.permissoes.bae) partes.push("BAI");
     if (u.permissoes.enraizadas) partes.push("As Enraizadas");
     return partes.join(" + ") || "Sem áreas";
   }
