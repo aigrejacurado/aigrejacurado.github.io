@@ -26,6 +26,7 @@
   var CONTEUDO = CONTEUDOS[area] || { videos: [], apostilas: [] };
   var CHAVE_CONTEUDO = "aigreja_conteudo_" + area;
   var usuarioAtual = null;
+  var editandoItem = null;
 
   function lerPersonalizados() {
     try { return JSON.parse(localStorage.getItem(CHAVE_CONTEUDO)) || []; }
@@ -131,6 +132,12 @@
     }
     el.appendChild(botao);
     if (usuarioAtual && usuarioAtual.permissoes.admin) {
+      var editar = document.createElement("button");
+      editar.type = "button";
+      editar.className = "admin-editar area-remover";
+      editar.textContent = "Editar";
+      editar.addEventListener("click", function () { iniciarEdicao(item); });
+      el.appendChild(editar);
       var remover = document.createElement("button");
       remover.type = "button";
       remover.className = "forja-remover area-remover";
@@ -204,6 +211,30 @@
     document.getElementById("form-login").reset();
   });
 
+  function iniciarEdicao(item) {
+    editandoItem = item;
+    document.getElementById("conteudo-form-titulo").textContent = "Editar vídeo ou apostila";
+    document.getElementById("conteudo-tipo").value = item.tipo;
+    document.getElementById("conteudo-titulo").value =
+      item.personalizado ? item.titulo : "";
+    document.getElementById("conteudo-descricao").innerHTML =
+      item.descricao ? limparHtml(item.descricao) : "";
+    document.getElementById("conteudo-url").value = item.url || "";
+    document.getElementById("conteudo-salvar").textContent = "Salvar alterações";
+    document.getElementById("conteudo-cancelar").hidden = false;
+    document.getElementById("form-conteudo").scrollIntoView({ behavior: "smooth" });
+  }
+  function cancelarEdicaoConteudo() {
+    editandoItem = null;
+    document.getElementById("form-conteudo").reset();
+    document.getElementById("conteudo-descricao").innerHTML = "";
+    document.getElementById("conteudo-form-titulo").textContent = "Adicionar vídeo ou apostila";
+    document.getElementById("conteudo-salvar").textContent = "Adicionar";
+    document.getElementById("conteudo-cancelar").hidden = true;
+  }
+  document.getElementById("conteudo-cancelar")
+    .addEventListener("click", cancelarEdicaoConteudo);
+
   document.getElementById("form-conteudo").addEventListener("submit", function (ev) {
     ev.preventDefault();
     if (!usuarioAtual || !usuarioAtual.permissoes.admin) return;
@@ -220,19 +251,31 @@
       return;
     }
     var lista = lerPersonalizados();
-    lista.push({
-      id: Date.now().toString(36),
+    var registro = {
+      id: editandoItem && editandoItem.personalizado
+        ? editandoItem.id : Date.now().toString(36),
       tipo: tipo,
       titulo: titulo,
       descricao: descricao,
       url: converterDrive(urlBruta, tipo),
       personalizado: true
-    });
+    };
+    if (editandoItem && editandoItem.personalizado) {
+      lista = lista.map(function (x) { return x.id === registro.id ? registro : x; });
+    } else {
+      if (editandoItem) {
+        // Editando uma vaga "Em breve": ela sai e entra o item editado
+        var removidos = lerRemovidos();
+        removidos.push(editandoItem.id);
+        localStorage.setItem(CHAVE_REMOVIDOS, JSON.stringify(removidos));
+      }
+      lista.push(registro);
+    }
     salvarPersonalizados(lista);
-    ok.textContent = (tipo === "video" ? "Vídeo" : "Apostila") + " \"" + titulo + "\" adicionado(a).";
+    ok.textContent = (tipo === "video" ? "Vídeo" : "Apostila") + " \"" + titulo + "\" " +
+      (editandoItem ? "atualizado(a)." : "adicionado(a).");
     ok.hidden = false;
-    ev.target.reset();
-    document.getElementById("conteudo-descricao").innerHTML = "";
+    cancelarEdicaoConteudo();
     mostrarArea(usuarioAtual);
   });
 

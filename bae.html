@@ -59,7 +59,7 @@
 
 
       <form id="form-conteudo" class="forja-caixa admin-form-conteudo" autocomplete="off" hidden>
-        <h2>Adicionar vídeo ou apostila</h2>
+        <h2 id="conteudo-form-titulo">Adicionar vídeo ou apostila</h2>
         <label for="conteudo-tipo">Tipo</label>
         <select id="conteudo-tipo">
           <option value="video">Vídeo (Google Drive)</option>
@@ -84,7 +84,8 @@
         <input id="conteudo-url" type="url" required placeholder="Cole o link de compartilhamento do Drive">
         <p class="forja-erro" id="conteudo-erro" hidden></p>
         <p class="forja-ok" id="conteudo-ok" hidden></p>
-        <button class="botao botao-petroleo forja-entrar" type="submit">Adicionar</button>
+        <button class="botao botao-petroleo forja-entrar" type="submit" id="conteudo-salvar">Adicionar</button>
+        <button class="botao admin-cancelar" type="button" id="conteudo-cancelar" hidden>Cancelar edição</button>
         <p class="conteudo-dica">No Drive, compartilhe o arquivo como “Qualquer pessoa com o link” para os membros conseguirem assistir/abrir.</p>
       </form>
 
