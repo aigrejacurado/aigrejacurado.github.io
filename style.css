@@ -92,7 +92,7 @@ h1, h2 { font-family: "Montserrat", "Inter", system-ui, sans-serif; }
 .capa-imagem {
   position: relative;
   width: 100%;
-  max-width: 1400px; /* limita a largura em telas muito grandes */
+  max-width: 1280px; /* largura natural da foto: página cabe na tela sem rolar */
   margin: 0 auto;
 }
 
@@ -106,7 +106,7 @@ h1, h2 { font-family: "Montserrat", "Inter", system-ui, sans-serif; }
 /* Texto posicionado logo abaixo do nome "Igreja" na parede verde */
 .lema-capa {
   position: absolute;
-  top: 20%; /* recalculado após o corte do céu */
+  top: 16%; /* recalculado após o corte do céu */
   left: 50%;
   transform: translateX(-50%);
   width: 90%;
