@@ -92,7 +92,7 @@ h1, h2 { font-family: "Montserrat", "Inter", system-ui, sans-serif; }
 .capa-imagem {
   position: relative;
   width: 100%;
-  max-width: 1280px; /* largura natural da foto: página cabe na tela sem rolar */
+  max-width: 1400px;
   margin: 0 auto;
 }
 
@@ -106,7 +106,7 @@ h1, h2 { font-family: "Montserrat", "Inter", system-ui, sans-serif; }
 /* Texto posicionado logo abaixo do nome "Igreja" na parede verde */
 .lema-capa {
   position: absolute;
-  top: 16%; /* recalculado após o corte do céu */
+  top: 40.5%; /* recalculado após o corte do céu */
   left: 50%;
   transform: translateX(-50%);
   width: 90%;
@@ -484,10 +484,4 @@ footer {
   min-height: 100svh;
   background-color: #04282f;
 }
-.pagina-inicial main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background-color: #04282f;
-}
-.pagina-inicial .capa { flex: 1; justify-content: flex-start; }
+.pagina-inicial main { background-color: #04282f; }
