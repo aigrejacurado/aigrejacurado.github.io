@@ -122,13 +122,23 @@ h1, h2 { font-family: "Montserrat", "Inter", system-ui, sans-serif; }
 
 /* Bloco dos botões posicionado ABAIXO da imagem da fachada */
 .capa-texto {
-  position: static;
+  position: relative;
+  z-index: 2;
   transform: none;
   width: 100%;
-  padding: 28px 20px;
+  margin-top: -72px; /* botões alinhados na faixa da calçada, abaixo do jardim */
+  padding: 0 20px 16px;
   display: flex;
   justify-content: center;
-  background-color: #04282f;
+  background-color: transparent;
+}
+
+@media (max-width: 640px) {
+  .capa-texto {
+    margin-top: 0;
+    padding: 18px 16px 22px;
+    background-color: #04282f;
+  }
 }
 
 .capa-texto .acoes {
