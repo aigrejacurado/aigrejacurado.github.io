@@ -384,3 +384,97 @@ footer {
 .pagina-inicial main { flex: 1; }
 
 
+
+/* ---------- A Forja ---------- */
+.forja-caixa {
+  max-width: 460px;
+  margin: 2.2rem auto;
+  padding: 1.8rem;
+  background: var(--branco);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(4, 40, 47, 0.10);
+}
+.forja-caixa h2 { margin-bottom: 1rem; color: var(--petroleo); }
+.forja-caixa label {
+  display: block;
+  margin: 0.9rem 0 0.35rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.forja-caixa input,
+.forja-caixa select {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #cfdde0;
+  border-radius: 10px;
+  font: inherit;
+  background: #fbfdfe;
+}
+.forja-entrar { margin-top: 1.3rem; width: 100%; }
+.forja-erro { margin-top: 0.9rem; color: #b3261e; font-weight: 600; }
+.forja-ok { margin-top: 0.9rem; color: #1c6b3c; font-weight: 600; }
+
+.forja-area { max-width: 1020px; margin: 2.2rem auto; padding: 0 1.25rem 1rem; }
+.forja-barra {
+  display: flex; flex-wrap: wrap; gap: 1rem;
+  align-items: center; justify-content: space-between;
+}
+.forja-papel {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--petroleo);
+  color: var(--branco);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.forja-abas { display: flex; gap: 0.6rem; margin: 1.4rem 0; flex-wrap: wrap; }
+.forja-aba {
+  padding: 0.65rem 1.3rem;
+  border: 1px solid var(--petroleo);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--petroleo);
+  font: inherit; font-weight: 700;
+  cursor: pointer;
+}
+.forja-aba.ativa { background: var(--petroleo); color: var(--branco); }
+
+.forja-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.2rem;
+}
+.forja-cartao {
+  padding: 1.4rem;
+  background: var(--branco);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(4, 40, 47, 0.08);
+}
+.forja-cartao h3 { margin: 0.6rem 0 0.4rem; color: var(--petroleo); }
+.forja-cartao p { margin-bottom: 1rem; }
+.forja-selo {
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: #e7f0f2;
+  color: var(--petroleo);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.forja-vazio { text-align: center; padding: 2rem 1rem; }
+
+.forja-form-usuario { margin-top: 0; }
+.forja-lista { list-style: none; }
+.forja-lista li {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid #e3edef;
+}
+.forja-remover {
+  border: 0; background: none;
+  color: #b3261e; font: inherit; font-weight: 700;
+  cursor: pointer;
+}
