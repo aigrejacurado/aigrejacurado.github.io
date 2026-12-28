@@ -106,7 +106,7 @@ h1, h2 { font-family: "Montserrat", "Inter", system-ui, sans-serif; }
 /* Texto posicionado logo abaixo do nome "Igreja" na parede verde */
 .lema-capa {
   position: absolute;
-  top: 31.6%; /* recalculado após o corte do céu */
+  top: 24.5%; /* recalculado após o corte do céu */
   left: 50%;
   transform: translateX(-50%);
   width: 90%;
