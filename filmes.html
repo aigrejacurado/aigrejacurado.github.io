@@ -42,13 +42,26 @@
 
     <section class="filmes" aria-label="Lista de filmes indicados">
       <article class="filme">
-        <div class="filme-topo" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+        <div class="filme-topo" id="pitada-topo">
+          <button class="btn-assistir" id="pitada-abrir" type="button" aria-label="Assistir ao trailer de Uma Pitada de Açúcar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            <span>Assistir trailer</span>
+          </button>
+        </div>
+        <div class="player" id="pitada-player" hidden>
+          <div class="player-barra">
+            <button class="btn-acao" id="pitada-tela-cheia" type="button">⛶ Tela cheia</button>
+            <button class="btn-acao" id="pitada-fechar" type="button">✕ Fechar</button>
+          </div>
+          <div class="player-video" id="pitada-video">
+            <iframe id="pitada-frame" title="Trailer oficial de Uma Pitada de Açúcar" src="" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
         </div>
         <div class="filme-corpo">
           <h2>Uma Pitada de Açúcar</h2>
           <p>Uma Pitada de Açúcar acompanha Lenore Lindsey (Taraji P. Henson), uma mulher determinada que arrisca tudo para abrir a sua padaria dos sonhos. A confeiteira consegue seu estabelecimento em Chicago e se surpreende com uma descoberta extraordinária que mudará sua vida ao inspirá-la a recuperar o tempo perdido e curar feridas do passado.</p>
           <p>Baseado em uma história real de Lenore Lindsey, o longa aborda como um ato de coragem e fé podem transformar a realidade de uma pessoa determinada.</p>
+          <p class="filme-acao"><a class="botao botao-petroleo" href="https://www.netflix.com/givemesomesugah" target="_blank" rel="noopener">Assistir na Netflix</a></p>
         </div>
       </article>
 
