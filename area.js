@@ -21,7 +21,9 @@
     forja: { videos: vagas("video", "Vídeo de treinamento", 6),
              apostilas: vagas("apostila", "Apostila", 6) },
     bae:   { videos: vagas("video", "Vídeo da aula", 6),
-             apostilas: vagas("apostila", "Apostila", 6) }
+             apostilas: vagas("apostila", "Apostila", 6) },
+    enraizadas: { videos: vagas("video", "Vídeo", 6),
+                  apostilas: vagas("apostila", "Apostila", 6) }
   };
   var CONTEUDO = CONTEUDOS[area] || { videos: [], apostilas: [] };
   var CHAVE_CONTEUDO = "aigreja_conteudo_" + area;
@@ -100,6 +102,7 @@
     var partes = [];
     if (u.permissoes.forja) partes.push("Forja");
     if (u.permissoes.bae) partes.push("BAE");
+    if (u.permissoes.enraizadas) partes.push("As Enraizadas");
     return partes.join(" + ") || "Sem áreas";
   }
 

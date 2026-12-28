@@ -11,6 +11,7 @@
     var partes = [];
     if (u.permissoes.forja) partes.push("Forja");
     if (u.permissoes.bae) partes.push("BAE");
+    if (u.permissoes.enraizadas) partes.push("As Enraizadas");
     if (u.permissoes.admin) partes.push("Administrador");
     return partes.join(" + ") || "Sem permissões";
   }
@@ -67,6 +68,7 @@
     document.getElementById("senha-dica").textContent = "(deixe em branco para manter a atual)";
     document.getElementById("perm-forja").checked = !!u.permissoes.forja;
     document.getElementById("perm-bae").checked = !!u.permissoes.bae;
+    document.getElementById("perm-enraizadas").checked = !!u.permissoes.enraizadas;
     document.getElementById("perm-admin").checked = !!u.permissoes.admin;
     document.getElementById("btn-salvar").textContent = "Salvar alterações";
     document.getElementById("btn-cancelar").hidden = false;
@@ -92,6 +94,7 @@
     var permissoes = {
       forja: document.getElementById("perm-forja").checked,
       bae: document.getElementById("perm-bae").checked,
+      enraizadas: document.getElementById("perm-enraizadas").checked,
       admin: document.getElementById("perm-admin").checked
     };
     var erro = document.getElementById("usuario-erro");

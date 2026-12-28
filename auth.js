@@ -8,7 +8,7 @@
   var MASTER = {
     usuario: "HullBr",
     hash: "33af2aab55e12838994277760755099d7b33000487b4abf172e64883beaec6f5",
-    permissoes: { forja: true, bae: true, admin: true },
+    permissoes: { forja: true, bae: true, enraizadas: true, admin: true },
     master: true
   };
 
@@ -21,6 +21,7 @@
       u.permissoes = {
         forja: true,
         bae: u.papel === "admin" || u.papel === "master",
+        enraizadas: u.papel === "admin" || u.papel === "master",
         admin: u.papel === "admin" || u.papel === "master"
       };
       delete u.papel;
