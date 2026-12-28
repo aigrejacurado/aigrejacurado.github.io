@@ -65,6 +65,7 @@
     return hashSenha(senha).then(function (hash) {
       if (!usuario || usuario.hash !== hash) return null;
       sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({ usuario: usuario.usuario }));
+      agendarLogoff();
       return usuario;
     });
   }
@@ -79,6 +80,29 @@
     return !!(usuario && usuario.permissoes &&
       (usuario.permissoes.admin || usuario.permissoes[area]));
   }
+
+  // Logoff automático após 5 minutos de inatividade
+  var TEMPO_INATIVIDADE = 5 * 60 * 1000;
+  var temporizador = null;
+  var ultimoReset = 0;
+  function agendarLogoff() {
+    if (!sessaoAtual()) return;
+    clearTimeout(temporizador);
+    temporizador = setTimeout(function () {
+      sair();
+      alert("Sessão encerrada por inatividade (5 minutos). Faça login novamente.");
+      location.reload();
+    }, TEMPO_INATIVIDADE);
+  }
+  ["mousemove", "mousedown", "keydown", "touchstart", "scroll", "click"].forEach(function (evento) {
+    document.addEventListener(evento, function () {
+      var agora = Date.now();
+      if (agora - ultimoReset < 5000) return; // no máximo 1 reset a cada 5s
+      ultimoReset = agora;
+      agendarLogoff();
+    }, { passive: true });
+  });
+  agendarLogoff();
 
   window.IgrejaAuth = {
     MASTER: MASTER,
