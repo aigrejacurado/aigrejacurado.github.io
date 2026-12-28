@@ -80,7 +80,7 @@ h1, h2 { font-family: "Montserrat", "Inter", system-ui, sans-serif; }
 .capa img {
   display: block;
   width: 100%;
-  height: clamp(480px, 92svh, 900px);
+  height: clamp(560px, 108svh, 1050px);
   object-fit: cover;
   object-position: center center;
 }
@@ -344,3 +344,21 @@ footer {
 /* Página inicial: fachada em destaque, rodapé abaixo da dobra */
 .pagina-inicial { display: flex; flex-direction: column; min-height: 100svh; }
 .pagina-inicial main { flex: 1; }
+
+
+/* Lema logo abaixo do nome na fachada; botões na base da foto */
+.lema-capa {
+  position: absolute;
+  z-index: 1;
+  top: 35%;
+  left: 0;
+  right: 0;
+  padding: 0 1.25rem;
+  text-align: center;
+  color: var(--branco);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+@media (max-width: 640px) {
+  .lema-capa { top: 31%; }
+}
