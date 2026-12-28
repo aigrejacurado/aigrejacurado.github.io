@@ -1,19 +1,22 @@
 # A Igreja (Curado) — aigrejacurado.github.io
 
-Site institucional e de membros da A Igreja.
+Site institucional e de membros da A Igreja, nos moldes do site no Google Sites
+(sites.google.com/view/a-igreja): capa com a fachada, lema "Uma Igreja que Ama,
+Serve e se Posiciona", botões Filmes Indicados e Instagram Official (@_aigreja)
+e seção Compromissos da igreja.
 
-**Estado atual:** tela temporária de "Em breve / Em organização" (`index.html`), sem páginas internas acessíveis.
+**Acesso:** pensado para divulgação só entre os membros, pelo link. As páginas
+trazem `noindex, nofollow` para ficarem fora dos mecanismos de busca, como no
+Google Sites. Quem tiver o link consegue abrir — o GitHub Pages não tem login.
 
-## Arquivos (raiz do repositório)
+## Arquivos
 
-- `index.html` — página principal
-- `style.css` — estilos (mobile-first)
-- `script.js` — JavaScript puro (ano do rodapé + entrada suave)
+- `index.html` — página inicial
+- `filmes.html` — Filmes Indicados
+- `style.css` — estilos (mobile-first, verde-petróleo #063C46)
+- `script.js` — JavaScript puro (ano do rodapé)
+- `assets/fachada.jpg` — foto da fachada
 - `.nojekyll` — publica os arquivos como estão, sem processamento do Jekyll
 
-## Publicar no GitHub Pages
-
-1. O repositório precisa se chamar exatamente `aigrejacurado.github.io` (igual ao nome da organização/usuário + `.github.io`) e ser **público**.
-2. Suba os arquivos acima na **raiz** do repositório (não dentro de uma pasta).
-3. Em **Settings → Pages**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)` e salve.
-4. Aguarde 1–2 minutos e acesse https://aigrejacurado.github.io/
+Publicado via GitHub Pages a partir da branch `main`, raiz do repositório:
+https://aigrejacurado.github.io/
