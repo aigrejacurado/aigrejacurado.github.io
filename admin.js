@@ -49,6 +49,13 @@
           Auth.salvarUsuarios(Auth.lerUsuarios().filter(function (x) {
             return x.usuario.toLowerCase() !== u.usuario.toLowerCase();
           }));
+          if (u.padrao) {
+            var removidos = [];
+            try { removidos = JSON.parse(localStorage.getItem("aigreja_usuarios_removidos")) || []; }
+            catch (e) {}
+            removidos.push(u.usuario.toLowerCase());
+            localStorage.setItem("aigreja_usuarios_removidos", JSON.stringify(removidos));
+          }
           if (editando === u.usuario) cancelarEdicao();
           montarLista();
         });

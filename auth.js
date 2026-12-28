@@ -41,7 +41,24 @@
   function salvarUsuarios(lista) {
     localStorage.setItem(CHAVE_USUARIOS, JSON.stringify(lista.map(normalizar)));
   }
-  function todosUsuarios() { return [MASTER].concat(lerUsuarios()); }
+  // Usuários padrão (valem em qualquer aparelho)
+  var PADROES = [
+    MASTER,
+    { usuario: "george", hash: "a09036fe4e350d8ebb1474f886f86b4f098c4ea89ec1cd2bac8d3e681db52a91", padrao: true,
+      permissoes: { forja: true, bae: true, enraizadas: true, admin: false } }
+  ];
+  function todosUsuarios() {
+    var salvos = lerUsuarios();
+    var removidos = [];
+    try { removidos = JSON.parse(localStorage.getItem("aigreja_usuarios_removidos")) || []; }
+    catch (e) {}
+    var nomes = salvos.map(function (u) { return u.usuario.toLowerCase(); });
+    var padroes = PADROES.filter(function (u) {
+      return nomes.indexOf(u.usuario.toLowerCase()) < 0 &&
+             removidos.indexOf(u.usuario.toLowerCase()) < 0;
+    });
+    return padroes.concat(salvos);
+  }
 
   function acharUsuario(nome) {
     nome = (nome || "").trim().toLowerCase();
