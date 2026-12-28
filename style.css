@@ -489,3 +489,18 @@ footer {
 .pagina-inicial main { background-color: #04282f; }
 
 .pagina-inicial footer { padding: 60px 16px; }
+
+/* Vagas "Em breve" + responsivo (Windows, Android, iPhone, tablets) */
+.filme-em-breve .filme-topo { opacity: 0.75; }
+.filme-em-breve .btn-assistir:disabled { cursor: default; opacity: 0.85; }
+.filmes { width: 100%; }
+.filme { min-width: 0; }
+.player-video { max-width: 100%; }
+.player-video iframe { max-width: 100%; border: 0; }
+img, video, iframe { max-width: 100%; }
+@media (max-width: 759px) {
+  .filmes { grid-template-columns: 1fr; }
+}
+@media (min-width: 760px) and (max-width: 1199px) {
+  .filmes { grid-template-columns: 1fr 1fr; }
+}

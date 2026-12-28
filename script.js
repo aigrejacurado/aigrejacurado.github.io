@@ -11,6 +11,18 @@
     var abrir = cartao.querySelector("[data-trailer], [data-embed]");
     if (!abrir) return;
 
+    // Vaga "Em breve": sem vídeo preenchido, botão desativado.
+    // Ao preencher data-embed ou data-trailer, o player ativa sozinho.
+    var temVideo = (abrir.getAttribute("data-embed") || "").trim() ||
+                   (abrir.getAttribute("data-trailer") || "").trim();
+    if (!temVideo) {
+      abrir.disabled = true;
+      var rotulo = abrir.querySelector("span");
+      if (rotulo) rotulo.textContent = "Em breve";
+      return;
+    }
+    abrir.disabled = false;
+
     var topo = cartao.querySelector(".filme-topo");
     var player = cartao.querySelector(".player");
     var video = cartao.querySelector(".player-video");
