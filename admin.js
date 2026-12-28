@@ -72,10 +72,25 @@
             removidos.push(u.usuario.toLowerCase());
             localStorage.setItem("aigreja_usuarios_removidos", JSON.stringify(removidos));
           }
-          if (u.firebase && Auth.sessaoFirebase()) {
-            Auth.excluirUsuarioFirebase(u.usuario).then(montarLista);
+          if (u.firebase && !Auth.sessaoFirebase()) {
+            alert("Este usuário está na nuvem. Entre como HullBr para excluí-lo de verdade.");
+            return;
           }
           if (editando === u.usuario) cancelarEdicao();
+          if (u.firebase) {
+            Auth.excluirUsuarioFirebase(u.usuario)
+              .then(function () {
+                usuariosNuvem = usuariosNuvem.filter(function (x) {
+                  return x.usuario.toLowerCase() !== u.usuario.toLowerCase();
+                });
+                desenharLista();
+                montarLista();
+              })
+              .catch(function () {
+                alert("Não consegui excluir " + u.usuario + " da nuvem. Saia e entre como HullBr e tente de novo.");
+              });
+            return;
+          }
           montarLista();
         });
         acoes.appendChild(btnEditar);
