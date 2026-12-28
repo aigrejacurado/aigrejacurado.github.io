@@ -163,6 +163,13 @@
       remover.textContent = "Remover";
       remover.addEventListener("click", function () {
         if (!confirm("Remover \"" + item.titulo + "\" da página?")) return;
+        if (item.nuvem) {
+          Auth.excluirConteudoFirebase(item.id).then(function () {
+            conteudoNuvem = conteudoNuvem.filter(function (x) { return x.id !== item.id; });
+            mostrarArea(usuarioAtual);
+          });
+          return;
+        }
         if (item.personalizado) {
           salvarPersonalizados(lerPersonalizados().filter(function (x) { return x.id !== item.id; }));
         } else {
@@ -183,6 +190,21 @@
     itens.forEach(function (item) { grade.appendChild(cartao(item)); });
   }
 
+  var conteudoNuvem = null; // itens do Firebase (null = ainda não carregou)
+  function carregarNuvem() {
+    return Auth.aguardarFirebase().then(function (logado) {
+      if (!logado) return null;
+      return Auth.listarConteudoFirebase(area);
+    }).then(function (itens) {
+      if (itens) {
+        conteudoNuvem = itens.map(function (x) {
+          x.personalizado = true; x.nuvem = true; return x;
+        });
+        if (usuarioAtual) mostrarArea(usuarioAtual);
+      }
+    });
+  }
+
   function mostrarArea(usuario) {
     usuarioAtual = usuario;
     elLogin.hidden = true;
@@ -191,7 +213,7 @@
     document.getElementById("form-conteudo").hidden = !usuario.permissoes.admin;
     document.getElementById(area + "-quem").textContent = usuario.usuario;
     document.getElementById(area + "-papel").textContent = rotuloPermissoes(usuario);
-    var personalizados = lerPersonalizados();
+    var personalizados = conteudoNuvem !== null ? conteudoNuvem : lerPersonalizados();
     var removidos = lerRemovidos();
     var vagasVideos = CONTEUDO.videos.filter(function (x) { return removidos.indexOf(x.id) < 0; });
     var vagasApostilas = CONTEUDO.apostilas.filter(function (x) { return removidos.indexOf(x.id) < 0; });
@@ -290,6 +312,26 @@
       }
       lista.push(registro);
     }
+    if (Auth.sessaoFirebase()) {
+      var itemNuvem = {
+        id: editandoItem && editandoItem.nuvem ? editandoItem.id : null,
+        area: area, tipo: tipo, titulo: titulo, descricao: descricao,
+        url: converterDrive(urlBruta, tipo),
+        criadoEm: editandoItem && editandoItem.criadoEm ? editandoItem.criadoEm : Date.now()
+      };
+      Auth.salvarConteudoFirebase(itemNuvem).then(function () {
+        ok.textContent = (tipo === "video" ? "Vídeo" : "Apostila") + " \"" + titulo +
+          "\" salvo na nuvem (vale em todos os aparelhos).";
+        ok.hidden = false;
+        cancelarEdicaoConteudo();
+        conteudoNuvem = null;
+        carregarNuvem();
+      }).catch(function () {
+        erro.textContent = "Não consegui salvar na nuvem. Confira se entrou como administrador do Firebase.";
+        erro.hidden = false;
+      });
+      return;
+    }
     salvarPersonalizados(lista);
     ok.textContent = (tipo === "video" ? "Vídeo" : "Apostila") + " \"" + titulo + "\" " +
       (editandoItem ? "atualizado(a)." : "adicionado(a).");
@@ -312,4 +354,5 @@
   });
 
   tentarMostrar(Auth.sessaoAtual());
+  carregarNuvem();
 })();

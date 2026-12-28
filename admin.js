@@ -24,10 +24,26 @@
     montarLista();
   }
 
+  var usuariosNuvem = [];
   function montarLista() {
+    Auth.aguardarFirebase().then(function (logado) {
+      if (!logado) return;
+      return Auth.listarUsuariosFirebase().then(function (lista) {
+        usuariosNuvem = lista;
+        desenharLista();
+      });
+    });
+    desenharLista();
+  }
+  function desenharLista() {
     var lista = document.getElementById("admin-lista");
     lista.innerHTML = "";
-    Auth.todosUsuarios().forEach(function (u) {
+    var locais = Auth.todosUsuarios();
+    var nomesNuvem = usuariosNuvem.map(function (u) { return u.usuario.toLowerCase(); });
+    var todos = locais.filter(function (u) {
+      return u.master || nomesNuvem.indexOf(u.usuario.toLowerCase()) < 0;
+    }).concat(usuariosNuvem);
+    todos.forEach(function (u) {
       var li = document.createElement("li");
       var texto = document.createElement("span");
       texto.textContent = u.usuario + " — " + rotulo(u);
@@ -55,6 +71,9 @@
             catch (e) {}
             removidos.push(u.usuario.toLowerCase());
             localStorage.setItem("aigreja_usuarios_removidos", JSON.stringify(removidos));
+          }
+          if (u.firebase && Auth.sessaoFirebase()) {
+            Auth.excluirUsuarioFirebase(u.usuario).then(montarLista);
           }
           if (editando === u.usuario) cancelarEdicao();
           montarLista();
@@ -144,6 +163,31 @@
       montarLista();
     };
 
+    if (Auth.sessaoFirebase()) {
+      var acao;
+      if (!editando) {
+        acao = Auth.criarUsuarioFirebase(nome, senha, permissoes);
+      } else if (senha) {
+        erro.textContent = "Troca de senha de usuário da nuvem é feita no console do Firebase; aqui você altera as permissões.";
+        erro.hidden = false;
+        return;
+      } else {
+        acao = Auth.salvarPermissoesFirebase(nome, permissoes);
+      }
+      acao.then(function () {
+        ok.textContent = "Usuário " + nome + (editando ? " atualizado" : " criado") +
+          " na nuvem (vale em todos os aparelhos).";
+        ok.hidden = false;
+        cancelarEdicao();
+        montarLista();
+      }).catch(function (e) {
+        erro.textContent = "Não consegui salvar na nuvem: " +
+          (e && e.code === "auth/email-already-in-use"
+            ? "já existe um usuário com esse nome." : "confira a conexão e tente de novo.");
+        erro.hidden = false;
+      });
+      return;
+    }
     if (senha) Auth.hashSenha(senha).then(salvar);
     else salvar(null);
   });

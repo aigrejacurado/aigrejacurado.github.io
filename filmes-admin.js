@@ -152,6 +152,11 @@
       var titulo = cartao.querySelector("h2").textContent.trim();
       if (!confirm('Remover "' + titulo + '" da página?')) return;
       var dados = ler();
+      if (ref.id && ref.id.length > 12 && Auth.sessaoFirebase()) {
+        Auth.excluirConteudoFirebase(ref.id).then(carregarNuvem);
+        cartao.remove();
+        return;
+      }
       if (ref.tipo === "personalizado") {
         dados.personalizados = dados.personalizados.filter(function (x) { return x.id !== ref.id; });
       } else {
@@ -167,8 +172,16 @@
     corpo.appendChild(caixa);
   }
 
+  var filmesNuvem = null;
+  function carregarNuvem() {
+    if (!window.dbIgreja) return;
+    Auth.listarConteudoFirebase("filmes").then(function (itens) {
+      if (itens) { filmesNuvem = itens; montar(); }
+    });
+  }
   function montar() {
     var dados = ler();
+    if (filmesNuvem) dados.personalizados = filmesNuvem;
     // Filmes já publicados na página (inclui vagas Em breve)
     Array.from(grade.querySelectorAll(".filme:not(.filme-personalizado)"))
       .forEach(function (cartao, indice) {
@@ -241,6 +254,23 @@
       filme.id = Date.now().toString(36);
       dados.personalizados.push(filme);
     }
+    if (Auth.sessaoFirebase()) {
+      var itemNuvem = {
+        id: editando && editando.id && editando.id.length > 12 ? editando.id : null,
+        area: "filmes", tipo: "video", titulo: titulo,
+        descricao: descricao, url: converterDrive(urlBruta)
+      };
+      Auth.salvarConteudoFirebase(itemNuvem).then(function () {
+        ok.textContent = 'Filme "' + titulo + '" salvo na nuvem (vale em todos os aparelhos).';
+        ok.hidden = false;
+        cancelarEdicao();
+        carregarNuvem();
+      }).catch(function () {
+        erro.textContent = "Não consegui salvar na nuvem. Confira se entrou como administrador do Firebase.";
+        erro.hidden = false;
+      });
+      return;
+    }
     salvar(dados);
     ok.textContent = 'Filme "' + titulo + '" ' + (editando ? "atualizado." : "adicionado.");
     ok.hidden = false;
@@ -292,4 +322,5 @@
   });
 
   montar();
+  carregarNuvem();
 })();

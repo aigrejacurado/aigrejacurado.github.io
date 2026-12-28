@@ -78,21 +78,127 @@
     });
   }
 
-  function entrar(nome, senha) {
+  function emailDoUsuario(nome) {
+    return (nome || "").trim().toLowerCase() + "@aigreja.local";
+  }
+  function guardarSessao(usuario) {
+    sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({
+      usuario: usuario.usuario, permissoes: usuario.permissoes,
+      master: !!usuario.master, padrao: !!usuario.padrao,
+      firebase: !!usuario.firebase
+    }));
+    agendarLogoff();
+    return usuario;
+  }
+  function entrarLocal(nome, senha) {
     var usuario = acharUsuario(nome);
     return hashSenha(senha).then(function (hash) {
       if (!usuario || usuario.hash !== hash) return null;
-      sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({ usuario: usuario.usuario }));
-      agendarLogoff();
-      return usuario;
+      return guardarSessao(usuario);
     });
   }
-  function sair() { sessionStorage.removeItem(CHAVE_SESSAO); }
+  function entrar(nome, senha) {
+    // 1) Tenta o Firebase (usuários valem em qualquer aparelho)
+    if (window.authIgreja && window.dbIgreja) {
+      return authIgreja.signInWithEmailAndPassword(emailDoUsuario(nome), senha)
+        .then(function (cred) {
+          var chave = (nome || "").trim().toLowerCase();
+          return dbIgreja.collection("usuarios").doc(chave).get()
+            .then(function (doc) {
+              var dados = doc.exists ? doc.data() : {};
+              return guardarSessao({
+                usuario: dados.usuario || nome.trim(),
+                permissoes: dados.permissoes ||
+                  { forja: false, bae: false, enraizadas: false, admin: false },
+                firebase: true
+              });
+            });
+        })
+        .catch(function () { return entrarLocal(nome, senha); });
+    }
+    return entrarLocal(nome, senha);
+  }
+  function sair() {
+    sessionStorage.removeItem(CHAVE_SESSAO);
+    if (window.authIgreja) authIgreja.signOut().catch(function () {});
+  }
   function sessaoAtual() {
     try {
       var s = JSON.parse(sessionStorage.getItem(CHAVE_SESSAO));
-      return s ? acharUsuario(s.usuario) : null;
+      if (!s) return null;
+      if (s.permissoes) return s;
+      return acharUsuario(s.usuario);
     } catch (e) { return null; }
+  }
+
+  // --- Firebase: usuários e conteúdo na nuvem ---
+  function sessaoFirebase() {
+    return !!(window.authIgreja && authIgreja.currentUser);
+  }
+  function aguardarFirebase() {
+    return new Promise(function (resolve) {
+      if (!window.authIgreja) return resolve(false);
+      if (authIgreja.currentUser) return resolve(true);
+      var parar = authIgreja.onAuthStateChanged(function (u) {
+        parar(); resolve(!!u);
+      });
+      setTimeout(function () { resolve(!!authIgreja.currentUser); }, 3000);
+    });
+  }
+  function listarUsuariosFirebase() {
+    if (!window.dbIgreja) return Promise.resolve([]);
+    return dbIgreja.collection("usuarios").get().then(function (snap) {
+      var lista = [];
+      snap.forEach(function (doc) {
+        var d = doc.data();
+        lista.push({ usuario: d.usuario || doc.id, permissoes: d.permissoes, firebase: true });
+      });
+      return lista;
+    }).catch(function () { return []; });
+  }
+  function criarUsuarioFirebase(nome, senha, permissoes) {
+    // App secundário para não deslogar o administrador
+    var secundario = firebase.initializeApp(window.FIREBASE_CONFIG, "secundario-" + Date.now());
+    return secundario.auth().createUserWithEmailAndPassword(emailDoUsuario(nome), senha)
+      .then(function () { return secundario.auth().signOut(); })
+      .then(function () { return secundario.delete(); })
+      .then(function () {
+        return dbIgreja.collection("usuarios").doc(nome.trim().toLowerCase())
+          .set({ usuario: nome.trim(), permissoes: permissoes });
+      });
+  }
+  function salvarPermissoesFirebase(nome, permissoes) {
+    return dbIgreja.collection("usuarios").doc(nome.trim().toLowerCase())
+      .set({ usuario: nome.trim(), permissoes: permissoes }, { merge: true });
+  }
+  function excluirUsuarioFirebase(nome) {
+    return dbIgreja.collection("usuarios").doc(nome.trim().toLowerCase()).delete();
+  }
+  function listarConteudoFirebase(area) {
+    if (!window.dbIgreja) return Promise.resolve(null);
+    return dbIgreja.collection("conteudo").where("area", "==", area).get()
+      .then(function (snap) {
+        var itens = [];
+        snap.forEach(function (doc) {
+          var d = doc.data(); d.id = doc.id; itens.push(d);
+        });
+        itens.sort(function (a, b) { return (a.criadoEm || 0) - (b.criadoEm || 0); });
+        return itens;
+      }).catch(function () { return null; });
+  }
+  function salvarConteudoFirebase(item) {
+    var dados = { area: item.area, tipo: item.tipo, titulo: item.titulo,
+                  descricao: item.descricao || "", url: item.url || "",
+                  criadoEm: item.criadoEm || Date.now() };
+    if (item.id && item.id.length > 12) {
+      return dbIgreja.collection("conteudo").doc(item.id).set(dados, { merge: true })
+        .then(function () { return item.id; });
+    }
+    return dbIgreja.collection("conteudo").add(dados)
+      .then(function (ref) { return ref.id; });
+  }
+  function excluirConteudoFirebase(id) {
+    return dbIgreja.collection("conteudo").doc(id).delete();
   }
   function temPermissao(usuario, area) {
     return !!(usuario && usuario.permissoes &&
@@ -132,6 +238,15 @@
     entrar: entrar,
     sair: sair,
     sessaoAtual: sessaoAtual,
-    temPermissao: temPermissao
+    temPermissao: temPermissao,
+    sessaoFirebase: sessaoFirebase,
+    aguardarFirebase: aguardarFirebase,
+    listarUsuariosFirebase: listarUsuariosFirebase,
+    criarUsuarioFirebase: criarUsuarioFirebase,
+    salvarPermissoesFirebase: salvarPermissoesFirebase,
+    excluirUsuarioFirebase: excluirUsuarioFirebase,
+    listarConteudoFirebase: listarConteudoFirebase,
+    salvarConteudoFirebase: salvarConteudoFirebase,
+    excluirConteudoFirebase: excluirConteudoFirebase
   };
 })();
