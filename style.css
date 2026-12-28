@@ -1,0 +1,150 @@
+:root {
+  --petroleo: #063c46;
+  --petroleo-claro: #0a5563;
+  --branco: #ffffff;
+  --branco-suave: rgba(255, 255, 255, 0.78);
+  --dourado: #d9b26a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { min-height: 100%; }
+
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background:
+    radial-gradient(760px 460px at 50% -12%, rgba(255, 255, 255, 0.14), transparent 65%),
+    radial-gradient(560px 380px at 50% 115%, rgba(217, 178, 106, 0.16), transparent 65%),
+    linear-gradient(180deg, var(--petroleo-claro), var(--petroleo) 55%);
+  color: var(--branco);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tela {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.5rem 1.25rem 1.5rem;
+}
+
+.conteudo { max-width: 34rem; width: 100%; }
+
+/* Arco que lembra a porta de uma igreja */
+.arco {
+  width: 92px;
+  height: 118px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px 999px 18px 18px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.arco svg { width: 46px; height: 46px; }
+
+.local {
+  margin-top: 1.9rem;
+  color: var(--dourado);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin-top: 0.5rem;
+  font-family: "Montserrat", "Inter", system-ui, sans-serif;
+  font-size: clamp(2.9rem, 13vw, 4.9rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+.lema {
+  margin-top: 0.85rem;
+  color: var(--branco-suave);
+  font-size: clamp(1rem, 4vw, 1.15rem);
+  line-height: 1.55;
+}
+
+.divisor {
+  margin: 1.9rem auto;
+  width: 150px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.divisor::before,
+.divisor::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.divisor span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dourado);
+}
+
+.mensagem {
+  font-size: 1.12rem;
+  line-height: 1.7;
+  color: var(--branco);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dourado);
+  animation: pulsar 1.8s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+footer {
+  margin-top: auto;
+  padding-top: 3rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.82rem;
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+[data-reveal].visivel { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ponto { animation: none; }
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+}
