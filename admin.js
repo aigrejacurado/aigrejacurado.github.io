@@ -42,7 +42,10 @@
     var nomesNuvem = usuariosNuvem.map(function (u) { return u.usuario.toLowerCase(); });
     var todos = locais.filter(function (u) {
       return u.master || nomesNuvem.indexOf(u.usuario.toLowerCase()) < 0;
-    }).concat(usuariosNuvem);
+    }).concat(usuariosNuvem.filter(function (u) {
+      // HullBr já aparece como administrador padrão: não duplicar
+      return u.usuario.toLowerCase() !== "hullbr";
+    }));
     todos.forEach(function (u) {
       var li = document.createElement("li");
       var texto = document.createElement("span");
