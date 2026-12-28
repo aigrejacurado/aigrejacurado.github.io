@@ -12,7 +12,8 @@
   function vagas(tipo, rotulo, qtd) {
     var lista = [];
     for (var i = 1; i <= qtd; i++) {
-      lista.push({ tipo: tipo, titulo: rotulo + " " + i + " — em breve", descricao: "", url: "" });
+      lista.push({ id: "vaga-" + tipo + "-" + i, tipo: tipo,
+                   titulo: rotulo + " " + i + " — em breve", descricao: "", url: "" });
     }
     return lista;
   }
@@ -32,6 +33,34 @@
   }
   function salvarPersonalizados(lista) {
     localStorage.setItem(CHAVE_CONTEUDO, JSON.stringify(lista));
+  }
+  var CHAVE_REMOVIDOS = "aigreja_removidos_" + area;
+  function lerRemovidos() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_REMOVIDOS)) || []; }
+    catch (e) { return []; }
+  }
+  // Mantém só formatação segura na descrição (negrito, itálico etc.)
+  function limparHtml(html) {
+    var doc = new DOMParser().parseFromString(html || "", "text/html");
+    var permitidas = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, BR: 1, P: 1, UL: 1, OL: 1, LI: 1, A: 1 };
+    (function limpar(no) {
+      Array.from(no.childNodes).forEach(function (filho) {
+        if (filho.nodeType === 1) {
+          if (!permitidas[filho.tagName]) {
+            filho.replaceWith(document.createTextNode(filho.textContent));
+            return;
+          }
+          Array.from(filho.attributes).forEach(function (attr) {
+            var manter = filho.tagName === "A" && attr.name === "href" &&
+                         /^https:\/\//i.test(attr.value);
+            if (!manter) filho.removeAttribute(attr.name);
+          });
+          if (filho.tagName === "A") { filho.target = "_blank"; filho.rel = "noopener"; }
+          limpar(filho);
+        }
+      });
+    })(doc.body);
+    return doc.body.innerHTML.trim();
   }
   // Converte link de compartilhamento do Drive para incorporação
   function converterDrive(url, tipo) {
@@ -68,8 +97,9 @@
       '<iframe src="" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
       "</div></div>";
     el.querySelector("h3").textContent = item.titulo;
-    el.querySelector("p").textContent = item.descricao ||
-      (item.url ? "" : "Em breve, novidades por aqui!");
+    var desc = el.querySelector("p");
+    if (item.descricao) desc.innerHTML = limparHtml(item.descricao);
+    else desc.textContent = item.url ? "" : "Em breve, novidades por aqui!";
 
     var botao = document.createElement(item.tipo === "apostila" && item.url ? "a" : "button");
     botao.className = "botao botao-petroleo";
@@ -100,14 +130,20 @@
       });
     }
     el.appendChild(botao);
-    if (item.personalizado && usuarioAtual && usuarioAtual.permissoes.admin) {
+    if (usuarioAtual && usuarioAtual.permissoes.admin) {
       var remover = document.createElement("button");
       remover.type = "button";
       remover.className = "forja-remover area-remover";
       remover.textContent = "Remover";
       remover.addEventListener("click", function () {
-        if (!confirm("Remover \"" + item.titulo + "\"?")) return;
-        salvarPersonalizados(lerPersonalizados().filter(function (x) { return x.id !== item.id; }));
+        if (!confirm("Remover \"" + item.titulo + "\" da página?")) return;
+        if (item.personalizado) {
+          salvarPersonalizados(lerPersonalizados().filter(function (x) { return x.id !== item.id; }));
+        } else {
+          var removidos = lerRemovidos();
+          removidos.push(item.id);
+          localStorage.setItem(CHAVE_REMOVIDOS, JSON.stringify(removidos));
+        }
         mostrarArea(usuarioAtual);
       });
       el.appendChild(remover);
@@ -130,10 +166,13 @@
     document.getElementById(area + "-quem").textContent = usuario.usuario;
     document.getElementById(area + "-papel").textContent = rotuloPermissoes(usuario);
     var personalizados = lerPersonalizados();
+    var removidos = lerRemovidos();
+    var vagasVideos = CONTEUDO.videos.filter(function (x) { return removidos.indexOf(x.id) < 0; });
+    var vagasApostilas = CONTEUDO.apostilas.filter(function (x) { return removidos.indexOf(x.id) < 0; });
     var videos = personalizados.filter(function (x) { return x.tipo === "video"; });
     var apostilas = personalizados.filter(function (x) { return x.tipo === "apostila"; });
-    montar(area + "-videos", videos.concat(CONTEUDO.videos.slice(videos.length)));
-    montar(area + "-apostilas", apostilas.concat(CONTEUDO.apostilas.slice(apostilas.length)));
+    montar(area + "-videos", videos.concat(vagasVideos.slice(videos.length)));
+    montar(area + "-apostilas", apostilas.concat(vagasApostilas.slice(apostilas.length)));
   }
 
   function tentarMostrar(usuario) {
@@ -170,7 +209,7 @@
     if (!usuarioAtual || !usuarioAtual.permissoes.admin) return;
     var tipo = document.getElementById("conteudo-tipo").value;
     var titulo = document.getElementById("conteudo-titulo").value.trim();
-    var descricao = document.getElementById("conteudo-descricao").value.trim();
+    var descricao = limparHtml(document.getElementById("conteudo-descricao").innerHTML);
     var urlBruta = document.getElementById("conteudo-url").value.trim();
     var erro = document.getElementById("conteudo-erro");
     var ok = document.getElementById("conteudo-ok");
@@ -193,7 +232,21 @@
     ok.textContent = (tipo === "video" ? "Vídeo" : "Apostila") + " \"" + titulo + "\" adicionado(a).";
     ok.hidden = false;
     ev.target.reset();
+    document.getElementById("conteudo-descricao").innerHTML = "";
     mostrarArea(usuarioAtual);
+  });
+
+  document.querySelectorAll(".editor-barra button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var cmd = btn.getAttribute("data-cmd");
+      document.getElementById("conteudo-descricao").focus();
+      if (cmd === "createLink") {
+        var url = prompt("Endereço do link (https://...):");
+        if (url && /^https:\/\//i.test(url)) document.execCommand("createLink", false, url);
+      } else {
+        document.execCommand(cmd, false, null);
+      }
+    });
   });
 
   tentarMostrar(Auth.sessaoAtual());

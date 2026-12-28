@@ -67,8 +67,19 @@
         </select>
         <label for="conteudo-titulo">Título</label>
         <input id="conteudo-titulo" type="text" required placeholder="Ex.: Aula 1 — Fundamentos">
-        <label for="conteudo-descricao">Descrição</label>
-        <input id="conteudo-descricao" type="text" placeholder="Resumo do conteúdo (opcional)">
+        <label>Descrição</label>
+        <div class="editor-html">
+          <div class="editor-barra" role="toolbar" aria-label="Formatação da descrição">
+            <button type="button" data-cmd="bold" title="Negrito"><b>N</b></button>
+            <button type="button" data-cmd="italic" title="Itálico"><i>I</i></button>
+            <button type="button" data-cmd="underline" title="Sublinhado"><u>S</u></button>
+            <button type="button" data-cmd="insertUnorderedList" title="Lista">• Lista</button>
+            <button type="button" data-cmd="createLink" title="Inserir link">Link</button>
+            <button type="button" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
+          </div>
+          <div id="conteudo-descricao" class="editor-area" contenteditable="true"
+               data-placeholder="Escreva a descrição do conteúdo (opcional)"></div>
+        </div>
         <label for="conteudo-url">Link do Google Drive</label>
         <input id="conteudo-url" type="url" required placeholder="Cole o link de compartilhamento do Drive">
         <p class="forja-erro" id="conteudo-erro" hidden></p>
