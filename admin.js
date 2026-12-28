@@ -48,7 +48,7 @@
       var texto = document.createElement("span");
       texto.textContent = u.usuario + " — " + rotulo(u);
       li.appendChild(texto);
-      if (!u.master) {
+      if (!u.master && u.usuario.toLowerCase() !== "hullbr") {
         var acoes = document.createElement("span");
         acoes.className = "admin-acoes";
         var btnEditar = document.createElement("button");
@@ -234,6 +234,58 @@
           alert("Não consegui sincronizar " + u.usuario + ". Seguindo para o próximo.");
           proximo();
         });
+    })();
+  });
+
+
+  // Sincroniza conteúdo criado neste computador (antes da nuvem)
+  document.getElementById("btn-sincronizar-conteudo").addEventListener("click", function () {
+    var ok = document.getElementById("sincronizar-ok");
+    ok.hidden = true;
+    if (!Auth.sessaoFirebase()) {
+      alert("Entre como HullBr (administrador da nuvem) para sincronizar.");
+      return;
+    }
+    var itens = [];
+    ["forja", "bae", "enraizadas"].forEach(function (area) {
+      try {
+        (JSON.parse(localStorage.getItem("aigreja_conteudo_" + area)) || [])
+          .forEach(function (x) {
+            itens.push({ area: area, tipo: x.tipo, titulo: x.titulo,
+                         descricao: x.descricao || "", url: x.url || "" });
+          });
+      } catch (e) {}
+    });
+    try {
+      var filmes = JSON.parse(localStorage.getItem("aigreja_filmes_admin")) || {};
+      (filmes.personalizados || []).forEach(function (x) {
+        itens.push({ area: "filmes", tipo: "video", titulo: x.titulo,
+                     descricao: x.descricao || "", url: x.url || "" });
+      });
+      Object.keys(filmes.editados || {}).forEach(function (k) {
+        var x = filmes.editados[k];
+        if (x && x.titulo) itens.push({ area: "filmes", tipo: "video",
+          titulo: x.titulo, descricao: x.descricao || "", url: x.url || "" });
+      });
+    } catch (e) {}
+    if (!itens.length) {
+      ok.textContent = "Nada para sincronizar: nenhum vídeo, apostila ou filme criado neste computador.";
+      ok.hidden = false;
+      return;
+    }
+    if (!confirm("Enviar " + itens.length + " item(ns) deste computador para a nuvem?")) return;
+    var feitos = 0, falhas = 0;
+    var fila = itens.slice();
+    (function proximo() {
+      if (!fila.length) {
+        ok.textContent = "Conteúdo sincronizado: " + feitos + " item(ns) na nuvem" +
+          (falhas ? ", " + falhas + " falha(s)." : ". Agora aparece em todos os aparelhos.");
+        ok.hidden = false;
+        return;
+      }
+      Auth.salvarConteudoFirebase(fila.shift())
+        .then(function () { feitos++; proximo(); })
+        .catch(function () { falhas++; proximo(); });
     })();
   });
 
