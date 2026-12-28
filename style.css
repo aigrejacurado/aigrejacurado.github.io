@@ -603,3 +603,19 @@ img, video, iframe { max-width: 100%; }
 .cartao-descricao { margin-bottom: 1rem; line-height: 1.65; }
 .cartao-descricao p { margin-bottom: 0.7rem; }
 .cartao-descricao ul, .cartao-descricao ol { padding-left: 1.3rem; margin: 0.4rem 0 0.7rem; }
+
+/* Filmes Indicados: cadeado interno de administração */
+.filmes-admin-topo {
+  max-width: 1020px; margin: 0 auto; padding: 0.6rem 1.25rem 0;
+  display: flex; justify-content: flex-end;
+}
+.filmes-cadeado {
+  color: var(--petroleo);
+  border: 1px solid #b9ced3; background: var(--branco);
+}
+.filmes-cadeado:hover { background: var(--petroleo); color: var(--branco); }
+.filmes-form { margin: 1.4rem auto; }
+.filme-admin-acoes {
+  display: flex; gap: 1.2rem; margin-top: 1rem;
+  padding-top: 0.9rem; border-top: 1px solid #e3edef;
+}

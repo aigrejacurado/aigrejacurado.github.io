@@ -41,6 +41,52 @@
       <p class="lema">Histórias de fé, coragem e família para assistir e refletir.</p>
     </section>
 
+
+    <div class="filmes-admin-topo">
+      <button id="filmes-cadeado" class="menu-cadeado filmes-cadeado" type="button"
+              aria-label="Administrar filmes (login de administrador)" title="Administrar filmes">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z" fill="currentColor"/></svg>
+      </button>
+    </div>
+
+    <section class="forja-caixa" id="filmes-login" hidden>
+      <h2>Administrar filmes</h2>
+      <form id="form-filmes-login" autocomplete="off">
+        <label for="filmes-usuario">Usuário</label>
+        <input id="filmes-usuario" type="text" required autocomplete="username">
+        <label for="filmes-senha">Senha</label>
+        <input id="filmes-senha" type="password" required autocomplete="current-password">
+        <p class="forja-erro" id="filmes-login-erro" hidden>Usuário ou senha incorretos, ou sem permissão de Administrador.</p>
+        <button class="botao botao-petroleo forja-entrar" type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <form id="form-filme" class="forja-caixa admin-form-conteudo filmes-form" autocomplete="off" hidden>
+      <h2 id="filme-form-titulo">Adicionar filme</h2>
+      <label for="filme-titulo">Título</label>
+      <input id="filme-titulo" type="text" required placeholder="Nome do filme">
+      <label>Descrição / sinopse</label>
+      <div class="editor-html">
+        <div class="editor-barra" role="toolbar" aria-label="Formatação da descrição">
+          <button type="button" data-cmd="bold" title="Negrito"><b>N</b></button>
+          <button type="button" data-cmd="italic" title="Itálico"><i>I</i></button>
+          <button type="button" data-cmd="underline" title="Sublinhado"><u>S</u></button>
+          <button type="button" data-cmd="insertUnorderedList" title="Lista">• Lista</button>
+          <button type="button" data-cmd="createLink" title="Inserir link">Link</button>
+          <button type="button" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
+        </div>
+        <div id="filme-descricao" class="editor-area" contenteditable="true"
+             data-placeholder="Escreva a sinopse do filme"></div>
+      </div>
+      <label for="filme-url">Link do vídeo (Google Drive ou YouTube)</label>
+      <input id="filme-url" type="url" placeholder="Cole o link de compartilhamento">
+      <p class="forja-erro" id="filme-erro" hidden></p>
+      <p class="forja-ok" id="filme-ok" hidden></p>
+      <button class="botao botao-petroleo forja-entrar" type="submit" id="filme-salvar">Adicionar filme</button>
+      <button class="botao admin-cancelar" type="button" id="filme-cancelar" hidden>Cancelar edição</button>
+      <button class="botao admin-cancelar" type="button" id="filmes-sair">Sair da administração</button>
+    </form>
+
     <section class="filmes" aria-label="Lista de filmes indicados">
       <article class="filme">
         <div class="filme-topo">
@@ -246,5 +292,7 @@
   </footer>
 
   <script src="script.js"></script>
+  <script src="auth.js"></script>
+  <script src="filmes-admin.js"></script>
 </body>
 </html>
