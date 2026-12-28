@@ -165,7 +165,10 @@
 
     if (Auth.sessaoFirebase()) {
       var acao;
-      if (!editando) {
+      var jaNaNuvem = usuariosNuvem.some(function (u) {
+        return u.usuario.toLowerCase() === nome.toLowerCase();
+      });
+      if (!editando || (senha && !jaNaNuvem)) {
         acao = Auth.criarUsuarioFirebase(nome, senha, permissoes);
       } else if (senha) {
         erro.textContent = "Troca de senha de usuário da nuvem é feita no console do Firebase; aqui você altera as permissões.";
@@ -190,6 +193,48 @@
     }
     if (senha) Auth.hashSenha(senha).then(salvar);
     else salvar(null);
+  });
+
+
+  // Sincroniza usuários criados neste computador (antes da nuvem):
+  // pede a senha de cada um (o site só guarda a senha embaralhada)
+  document.getElementById("btn-sincronizar").addEventListener("click", function () {
+    var ok = document.getElementById("sincronizar-ok");
+    ok.hidden = true;
+    if (!Auth.sessaoFirebase()) {
+      alert("Entre como HullBr (administrador da nuvem) para sincronizar.");
+      return;
+    }
+    var nomesNuvem = usuariosNuvem.map(function (u) { return u.usuario.toLowerCase(); });
+    var pendentes = Auth.lerUsuarios().filter(function (u) {
+      return nomesNuvem.indexOf(u.usuario.toLowerCase()) < 0;
+    });
+    if (!pendentes.length) {
+      ok.textContent = "Nada para sincronizar: todos os usuários deste computador já estão na nuvem.";
+      ok.hidden = false;
+      return;
+    }
+    var fila = pendentes.slice();
+    var feitos = [];
+    (function proximo() {
+      if (!fila.length) {
+        ok.textContent = "Sincronizados para a nuvem: " + feitos.join(", ") +
+          ". Agora eles entram em qualquer aparelho.";
+        ok.hidden = false;
+        montarLista();
+        return;
+      }
+      var u = fila.shift();
+      var senha = prompt("Senha do usuário " + u.usuario +
+        " (a mesma que ele usa, ou uma nova):");
+      if (!senha) { proximo(); return; }
+      Auth.criarUsuarioFirebase(u.usuario, senha, u.permissoes)
+        .then(function () { feitos.push(u.usuario); proximo(); })
+        .catch(function () {
+          alert("Não consegui sincronizar " + u.usuario + ". Seguindo para o próximo.");
+          proximo();
+        });
+    })();
   });
 
   document.getElementById("form-login").addEventListener("submit", function (ev) {
