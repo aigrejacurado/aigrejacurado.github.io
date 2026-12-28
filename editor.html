@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de edição — A Igreja</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Inter, sans-serif; background: #eef3f4; color: #17323a; }
+  header { background: #063c46; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  header h1 { font-family: Montserrat, sans-serif; font-size: 1.1rem; }
+  .layout { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .painel { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 6px 20px rgba(4,40,47,.08); position: sticky; top: 16px; }
+  .painel h2 { font-size: .95rem; margin: 18px 0 10px; color: #063c46; }
+  .painel h2:first-child { margin-top: 0; }
+  .controle { margin-bottom: 14px; }
+  .controle label { display: flex; justify-content: space-between; font-size: .85rem; font-weight: 600; margin-bottom: 4px; }
+  .controle label output { color: #0a5a6b; }
+  .controle input[type=range] { width: 100%; accent-color: #063c46; }
+  .dica { font-size: .8rem; color: #5b737b; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; cursor: pointer; border-radius: 999px; border: 1px solid #063c46; padding: 10px 18px; background: #063c46; color: #fff; width: 100%; margin-top: 8px; }
+  button.secundario { background: transparent; color: #063c46; }
+  textarea { width: 100%; height: 150px; margin-top: 10px; font-family: monospace; font-size: .75rem; border: 1px solid #cfdde0; border-radius: 10px; padding: 10px; }
+
+  /* Prévia (réplica da página inicial) */
+  .previa { background: #04282f; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px rgba(4,40,47,.15); }
+  .previa-topo { background: #063c46; color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; font-weight: 700; }
+  .previa-topo nav { font-weight: 600; font-size: .9rem; display: flex; gap: 16px; }
+  .capa { display: flex; flex-direction: column; align-items: center; background: #04282f; }
+  .capa-imagem { position: relative; width: 100%; margin: 0 auto; overflow: hidden; }
+  .capa-imagem img { display: block; width: 100%; height: auto; }
+  .lema-capa {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    width: 90%; text-align: center; color: #fff;
+    font-family: Montserrat, sans-serif; font-weight: 700;
+    text-shadow: 0 2px 6px rgba(0,0,0,.35);
+    cursor: grab; user-select: none; touch-action: none;
+    outline: 2px dashed rgba(255,255,255,.0); outline-offset: 4px;
+  }
+  .lema-capa:hover, .lema-capa.arrastando { outline-color: rgba(255,213,79,.9); }
+  .capa-texto { position: relative; z-index: 2; width: 100%; display: flex; justify-content: center; padding: 0 20px 16px; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+  .botao { padding: 12px 26px; border-radius: 999px; font-weight: 700; font-size: .95rem; }
+  .botao-claro { background: #fff; color: #063c46; }
+  .botao-contorno { border: 1px solid rgba(255,255,255,.85); color: #fff; background: rgba(4,40,47,.35); }
+  .previa-rodape { background: #04282f; color: #dcebee; text-align: center; padding: 22px 16px; font-size: .9rem; }
+  .previa-rodape small { display: block; margin-top: 6px; color: #9fb8be; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel de edição — página inicial</h1>
+  <span>Arraste o lema na prévia ou use os controles</span>
+</header>
+
+<div class="layout">
+  <aside class="painel">
+    <h2>Foto da fachada</h2>
+    <div class="controle">
+      <label>Largura da foto <output id="o-largura"></output></label>
+      <input type="range" id="c-largura" min="900" max="1600" step="10" value="1400">
+    </div>
+    <div class="controle">
+      <label>Corte do céu <output id="o-ceu"></output></label>
+      <input type="range" id="c-ceu" min="0" max="18" step="0.5" value="0">
+      <p class="dica">Sobe a foto e esconde o céu, sem cortar a fachada.</p>
+    </div>
+
+    <h2>Texto do lema</h2>
+    <div class="controle">
+      <label>Posição vertical <output id="o-lema-topo"></output></label>
+      <input type="range" id="c-lema-topo" min="5" max="70" step="0.1" value="40.5">
+      <p class="dica">Também dá para arrastar o texto direto na prévia.</p>
+    </div>
+    <div class="controle">
+      <label>Tamanho da fonte <output id="o-lema-fonte"></output></label>
+      <input type="range" id="c-lema-fonte" min="12" max="34" step="1" value="22">
+    </div>
+
+    <h2>Botões</h2>
+    <div class="controle">
+      <label>Altura sobre a foto <output id="o-botoes"></output></label>
+      <input type="range" id="c-botoes" min="0" max="140" step="2" value="72">
+      <p class="dica">Maior = botões mais para cima da calçada; 0 = abaixo da foto.</p>
+    </div>
+    <div class="controle">
+      <label>Espaço entre botões <output id="o-gap"></output></label>
+      <input type="range" id="c-gap" min="4" max="40" step="2" value="16">
+    </div>
+
+    <h2>Rodapé</h2>
+    <div class="controle">
+      <label>Espaçamento interno <output id="o-rodape"></output></label>
+      <input type="range" id="c-rodape" min="8" max="60" step="2" value="22">
+    </div>
+
+    <button id="btn-copiar" type="button">Copiar ajustes para enviar ao Muse</button>
+    <button id="btn-reset" type="button" class="secundario">Voltar ao padrão atual do site</button>
+    <textarea id="saida" readonly></textarea>
+    <p class="dica">Ajuste do seu jeito, toque em “Copiar ajustes” e cole aqui no chat que eu aplico no site publicado.</p>
+  </aside>
+
+  <section class="previa" aria-label="Prévia da página inicial">
+    <div class="previa-topo">
+      <span>A Igreja</span>
+      <nav><span>Início</span><span>Filmes Indicados</span><span>Instagram</span></nav>
+    </div>
+    <div class="capa">
+      <div class="capa-imagem" id="p-imagem">
+        <img id="p-foto" src="assets/fachada.jpg" alt="Fachada da A Igreja">
+        <p class="lema-capa" id="p-lema">Uma Igreja que Ama, Serve e se Posiciona</p>
+      </div>
+      <div class="capa-texto" id="p-botoes">
+        <div class="acoes" id="p-acoes">
+          <span class="botao botao-contorno">A Forja</span>
+          <span class="botao botao-claro">Filmes Indicados</span>
+          <span class="botao botao-contorno">Instagram Oficial</span>
+        </div>
+      </div>
+    </div>
+    <div class="previa-rodape" id="p-rodape">
+      A Igreja &middot; Portal Exclusivo para Membros
+      <small>&copy; 2026 A Igreja &middot; Curado</small>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var PADRAO = { largura: 1400, ceu: 0, lemaTopo: 40.5, lemaFonte: 22, botoes: 72, gap: 16, rodape: 22 };
+  var estado = Object.assign({}, PADRAO);
+  try {
+    var salvo = JSON.parse(localStorage.getItem("editor_aigreja"));
+    if (salvo) estado = Object.assign({}, PADRAO, salvo);
+  } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  var controles = {
+    largura: $("c-largura"), ceu: $("c-ceu"), lemaTopo: $("c-lema-topo"),
+    lemaFonte: $("c-lema-fonte"), botoes: $("c-botoes"), gap: $("c-gap"), rodape: $("c-rodape")
+  };
+
+  function aplicar() {
+    $("p-imagem").style.maxWidth = estado.largura + "px";
+    $("p-foto").style.marginTop = (-estado.ceu) + "%";
+    var lema = $("p-lema");
+    lema.style.top = estado.lemaTopo + "%";
+    lema.style.fontSize = estado.lemaFonte + "px";
+    $("p-botoes").style.marginTop = (-estado.botoes) + "px";
+    $("p-acoes").style.gap = estado.gap + "px";
+    $("p-rodape").style.padding = estado.rodape + "px 16px";
+
+    $("o-largura").textContent = estado.largura + "px";
+    $("o-ceu").textContent = estado.ceu + "%";
+    $("o-lema-topo").textContent = Number(estado.lemaTopo).toFixed(1) + "%";
+    $("o-lema-fonte").textContent = estado.lemaFonte + "px";
+    $("o-botoes").textContent = estado.botoes + "px";
+    $("o-gap").textContent = estado.gap + "px";
+    $("o-rodape").textContent = estado.rodape + "px";
+
+    Object.keys(controles).forEach(function (k) { controles[k].value = estado[k]; });
+    localStorage.setItem("editor_aigreja", JSON.stringify(estado));
+
+    $("saida").value =
+      "Ajustes da página inicial (painel de edição):\n" +
+      "- Largura da foto: " + estado.largura + "px\n" +
+      "- Corte do céu: " + estado.ceu + "%\n" +
+      "- Lema: topo " + Number(estado.lemaTopo).toFixed(1) + "%, fonte " + estado.lemaFonte + "px\n" +
+      "- Botões: altura sobre a foto " + estado.botoes + "px, espaço entre eles " + estado.gap + "px\n" +
+      "- Rodapé: espaçamento " + estado.rodape + "px";
+  }
+
+  Object.keys(controles).forEach(function (k) {
+    controles[k].addEventListener("input", function () {
+      estado[k] = Number(controles[k].value);
+      aplicar();
+    });
+  });
+
+  // Arrastar o lema na prévia
+  var lema = $("p-lema"), arrastando = false;
+  lema.addEventListener("pointerdown", function (ev) {
+    arrastando = true;
+    lema.classList.add("arrastando");
+    lema.setPointerCapture(ev.pointerId);
+  });
+  lema.addEventListener("pointermove", function (ev) {
+    if (!arrastando) return;
+    var caixa = $("p-imagem").getBoundingClientRect();
+    var pct = ((ev.clientY - caixa.top) / caixa.height) * 100;
+    estado.lemaTopo = Math.min(70, Math.max(5, pct));
+    aplicar();
+  });
+  ["pointerup", "pointercancel"].forEach(function (tipo) {
+    lema.addEventListener(tipo, function () {
+      arrastando = false;
+      lema.classList.remove("arrastando");
+    });
+  });
+
+  $("btn-copiar").addEventListener("click", function () {
+    $("saida").select();
+    var feito = function () { $("btn-copiar").textContent = "Copiado! Cole no chat com o Muse"; };
+    if (navigator.clipboard) navigator.clipboard.writeText($("saida").value).then(feito, function () { document.execCommand("copy"); feito(); });
+    else { document.execCommand("copy"); feito(); }
+    setTimeout(function () { $("btn-copiar").textContent = "Copiar ajustes para enviar ao Muse"; }, 3000);
+  });
+
+  $("btn-reset").addEventListener("click", function () {
+    estado = Object.assign({}, PADRAO);
+    aplicar();
+  });
+
+  aplicar();
+})();
+</script>
+</body>
+</html>
