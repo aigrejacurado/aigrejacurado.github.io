@@ -151,15 +151,18 @@
     remover.addEventListener("click", function () {
       var titulo = cartao.querySelector("h2").textContent.trim();
       if (!confirm('Remover "' + titulo + '" da página?')) return;
-      if (!(ref.id && ref.id.length > 12)) {
-        alert("Só é possível remover filmes salvos na nuvem. Este é um cartão fixo da página.");
-        return;
-      }
       if (!Auth.sessaoFirebase()) {
         alert("Entre como Douglas (administrador da nuvem) para excluir.");
         return;
       }
-      Auth.excluirConteudoFirebase(ref.id).then(carregarNuvem);
+      if (ref.tipo === "existente") {
+        Auth.salvarConteudoFirebase({
+          area: "filmes", tipo: "fixo-removido-" + ref.indice,
+          titulo: titulo, descricao: "", url: ""
+        }).then(carregarNuvem);
+      } else {
+        Auth.excluirConteudoFirebase(ref.id).then(carregarNuvem);
+      }
       cartao.remove();
       if (editando && editando.cartao === cartao) cancelarEdicao();
     });
@@ -175,21 +178,30 @@
       if (itens) { filmesNuvem = itens; montar(); }
     });
   }
+  var fixosOriginais = Array.from(
+    grade.querySelectorAll(".filme:not(.filme-personalizado)")
+  ).map(function (cartao) { return cartao.cloneNode(true); });
+
   function montar() {
-    var dados = { personalizados: filmesNuvem || [], editados: {}, removidos: [] };
-    // Filmes já publicados na página (inclui vagas Em breve)
-    Array.from(grade.querySelectorAll(".filme:not(.filme-personalizado)"))
-      .forEach(function (cartao, indice) {
-        if (dados.removidos.indexOf(indice) >= 0) { cartao.remove(); return; }
-        if (dados.editados[indice]) aplicarNoCartao(cartao, dados.editados[indice]);
-        else ligarPlayer(cartao);
-        if (ehAdmin() && !cartao.querySelector(".filme-admin-acoes")) {
-          botoesAdmin(cartao, { tipo: "existente", indice: indice });
-        }
-      });
-    // Filmes adicionados pelo administrador
-    grade.querySelectorAll(".filme-personalizado").forEach(function (el) { el.remove(); });
-    dados.personalizados.forEach(function (filme) {
+    var nuvem = filmesNuvem || [];
+    var editados = {}, removidos = [], personalizados = [];
+    nuvem.forEach(function (item) {
+      var m;
+      if ((m = /^fixo-(\d+)$/.exec(item.tipo || ""))) editados[m[1]] = item;
+      else if ((m = /^fixo-removido-(\d+)$/.exec(item.tipo || ""))) removidos.push(Number(m[1]));
+      else personalizados.push(item);
+    });
+    grade.innerHTML = "";
+    fixosOriginais.forEach(function (original, indice) {
+      if (removidos.indexOf(indice) >= 0) return;
+      var cartao = original.cloneNode(true);
+      grade.appendChild(cartao);
+      if (editados[indice]) aplicarNoCartao(cartao, editados[indice]);
+      else ligarPlayer(cartao);
+      if (ehAdmin()) botoesAdmin(cartao, { tipo: "existente", indice: indice,
+                                          id: editados[indice] ? editados[indice].id : null });
+    });
+    personalizados.forEach(function (filme) {
       var cartao = cartaoPersonalizado(filme);
       cartao.classList.add("filme-personalizado");
       grade.appendChild(cartao);
@@ -241,7 +253,9 @@
     }
     var itemNuvem = {
       id: editando && editando.id && editando.id.length > 12 ? editando.id : null,
-      area: "filmes", tipo: "video", titulo: titulo,
+      area: "filmes",
+      tipo: editando && editando.tipo === "existente" ? "fixo-" + editando.indice : "video",
+      titulo: titulo,
       descricao: descricao, url: converterDrive(urlBruta)
     };
     Auth.salvarConteudoFirebase(itemNuvem).then(function () {
