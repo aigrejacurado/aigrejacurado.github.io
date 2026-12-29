@@ -636,3 +636,4 @@ img, video, iframe { max-width: 100%; }
   color: var(--petroleo); background: var(--branco);
   border-bottom-color: var(--petroleo);
 }
+.forja-grade[hidden] { display: none !important; }
