@@ -90,10 +90,12 @@
       </form>
 
       <div id="painel-conteudo">
-        <h2 class="area-titulo">Vídeos</h2>
+        <div class="area-abas" role="tablist" aria-label="Vídeos ou apostilas">
+          <button type="button" class="area-aba ativa" data-aba="videos" role="tab" aria-selected="true">Vídeos</button>
+          <button type="button" class="area-aba" data-aba="apostilas" role="tab" aria-selected="false">Apostilas</button>
+        </div>
         <div class="forja-grade" id="bae-videos"></div>
-        <h2 class="area-titulo">Apostilas</h2>
-        <div class="forja-grade" id="bae-apostilas"></div>
+        <div class="forja-grade" id="bae-apostilas" hidden></div>
       </div>
 
     </section>

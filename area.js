@@ -342,6 +342,19 @@
     });
   });
 
+  // Abas Vídeos / Apostilas
+  document.querySelectorAll(".area-aba").forEach(function (aba) {
+    aba.addEventListener("click", function () {
+      document.querySelectorAll(".area-aba").forEach(function (outra) {
+        outra.classList.toggle("ativa", outra === aba);
+        outra.setAttribute("aria-selected", outra === aba ? "true" : "false");
+      });
+      var videos = aba.getAttribute("data-aba") === "videos";
+      document.getElementById(area + "-videos").hidden = !videos;
+      document.getElementById(area + "-apostilas").hidden = videos;
+    });
+  });
+
   tentarMostrar(Auth.sessaoAtual());
   carregarNuvem();
 })();

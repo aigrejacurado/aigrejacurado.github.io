@@ -619,3 +619,20 @@ img, video, iframe { max-width: 100%; }
   display: flex; gap: 1.2rem; margin-top: 1rem;
   padding-top: 0.9rem; border-top: 1px solid #e3edef;
 }
+
+/* Abas Vídeos / Apostilas das áreas restritas */
+.area-abas {
+  display: flex; gap: 0.5rem; margin: 1.6rem 0 1.2rem;
+  border-bottom: 2px solid #d7e4e7;
+}
+.area-aba {
+  font: inherit; font-weight: 700; cursor: pointer;
+  background: none; border: none; color: #5b7a80;
+  padding: 0.7rem 1.4rem; border-radius: 12px 12px 0 0;
+  border-bottom: 3px solid transparent; margin-bottom: -2px;
+}
+.area-aba:hover { color: var(--petroleo); }
+.area-aba.ativa {
+  color: var(--petroleo); background: var(--branco);
+  border-bottom-color: var(--petroleo);
+}
