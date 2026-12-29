@@ -151,19 +151,15 @@
     remover.addEventListener("click", function () {
       var titulo = cartao.querySelector("h2").textContent.trim();
       if (!confirm('Remover "' + titulo + '" da página?')) return;
-      var dados = ler();
-      if (ref.id && ref.id.length > 12 && Auth.sessaoFirebase()) {
-        Auth.excluirConteudoFirebase(ref.id).then(carregarNuvem);
-        cartao.remove();
+      if (!(ref.id && ref.id.length > 12)) {
+        alert("Só é possível remover filmes salvos na nuvem. Este é um cartão fixo da página.");
         return;
       }
-      if (ref.tipo === "personalizado") {
-        dados.personalizados = dados.personalizados.filter(function (x) { return x.id !== ref.id; });
-      } else {
-        dados.removidos.push(ref.indice);
-        delete dados.editados[ref.indice];
+      if (!Auth.sessaoFirebase()) {
+        alert("Entre como Douglas (administrador da nuvem) para excluir.");
+        return;
       }
-      salvar(dados);
+      Auth.excluirConteudoFirebase(ref.id).then(carregarNuvem);
       cartao.remove();
       if (editando && editando.cartao === cartao) cancelarEdicao();
     });
@@ -180,8 +176,7 @@
     });
   }
   function montar() {
-    var dados = ler();
-    if (filmesNuvem) dados.personalizados = filmesNuvem;
+    var dados = { personalizados: filmesNuvem || [], editados: {}, removidos: [] };
     // Filmes já publicados na página (inclui vagas Em breve)
     Array.from(grade.querySelectorAll(".filme:not(.filme-personalizado)"))
       .forEach(function (cartao, indice) {
@@ -211,7 +206,7 @@
       cartao.classList.contains("filme-em-breve") && ref.tipo === "existente" ? "" : filme.titulo;
     document.getElementById("filme-descricao").innerHTML = limparHtml(filme.descricao);
     document.getElementById("filme-url").value = filme.url;
-    document.getElementById("filme-salvar").textContent = "Salvar alterações";
+    document.getElementById("filme-salvar").textContent = "Salvar na nuvem";
     document.getElementById("filme-cancelar").hidden = false;
     document.getElementById("form-filme").scrollIntoView({ behavior: "smooth" });
   }
@@ -220,7 +215,7 @@
     document.getElementById("form-filme").reset();
     document.getElementById("filme-descricao").innerHTML = "";
     document.getElementById("filme-form-titulo").textContent = "Adicionar filme";
-    document.getElementById("filme-salvar").textContent = "Adicionar filme";
+    document.getElementById("filme-salvar").textContent = "Salvar na nuvem";
     document.getElementById("filme-cancelar").hidden = true;
   }
   document.getElementById("filme-cancelar").addEventListener("click", cancelarEdicao);
@@ -239,43 +234,25 @@
       erro.hidden = false;
       return;
     }
-    var filme = { titulo: titulo, descricao: descricao, url: converterDrive(urlBruta) };
-    var dados = ler();
-    if (editando && editando.tipo === "existente") {
-      dados.editados[editando.indice] = filme;
-      aplicarNoCartao(editando.cartao, filme);
-    } else if (editando && editando.tipo === "personalizado") {
-      filme.id = editando.id;
-      dados.personalizados = dados.personalizados.map(function (x) {
-        return x.id === filme.id ? filme : x;
-      });
-      aplicarNoCartao(editando.cartao, filme);
-    } else {
-      filme.id = Date.now().toString(36);
-      dados.personalizados.push(filme);
-    }
-    if (Auth.sessaoFirebase()) {
-      var itemNuvem = {
-        id: editando && editando.id && editando.id.length > 12 ? editando.id : null,
-        area: "filmes", tipo: "video", titulo: titulo,
-        descricao: descricao, url: converterDrive(urlBruta)
-      };
-      Auth.salvarConteudoFirebase(itemNuvem).then(function () {
-        ok.textContent = 'Filme "' + titulo + '" salvo na nuvem (vale em todos os aparelhos).';
-        ok.hidden = false;
-        cancelarEdicao();
-        carregarNuvem();
-      }).catch(function () {
-        erro.textContent = "Não consegui salvar na nuvem. Confira se entrou como administrador do Firebase.";
-        erro.hidden = false;
-      });
+    if (!Auth.sessaoFirebase()) {
+      erro.textContent = "Entre como Douglas (administrador da nuvem) para salvar. Nada é salvo neste aparelho.";
+      erro.hidden = false;
       return;
     }
-    salvar(dados);
-    ok.textContent = 'Filme "' + titulo + '" ' + (editando ? "atualizado." : "adicionado.");
-    ok.hidden = false;
-    cancelarEdicao();
-    montar();
+    var itemNuvem = {
+      id: editando && editando.id && editando.id.length > 12 ? editando.id : null,
+      area: "filmes", tipo: "video", titulo: titulo,
+      descricao: descricao, url: converterDrive(urlBruta)
+    };
+    Auth.salvarConteudoFirebase(itemNuvem).then(function () {
+      ok.textContent = 'Filme "' + titulo + '" salvo e sincronizado com a nuvem.';
+      ok.hidden = false;
+      cancelarEdicao();
+      carregarNuvem();
+    }).catch(function () {
+      erro.textContent = "Não consegui salvar na nuvem. Confira a conexão e tente de novo — nada foi salvo neste aparelho.";
+      erro.hidden = false;
+    });
   });
 
   // Cadeado: abre login (ou o formulário, se já for administrador)

@@ -38,14 +38,7 @@
   function desenharLista() {
     var lista = document.getElementById("admin-lista");
     lista.innerHTML = "";
-    var locais = Auth.todosUsuarios();
-    var nomesNuvem = usuariosNuvem.map(function (u) { return u.usuario.toLowerCase(); });
-    var todos = locais.filter(function (u) {
-      return u.master || nomesNuvem.indexOf(u.usuario.toLowerCase()) < 0;
-    }).concat(usuariosNuvem.filter(function (u) {
-      // HullBr já aparece como administrador padrão: não duplicar
-      return u.usuario.toLowerCase() !== "hullbr" && u.usuario.toLowerCase() !== "douglas";
-    }));
+    var todos = usuariosNuvem;
     todos.forEach(function (u) {
       var li = document.createElement("li");
       var texto = document.createElement("span");
@@ -65,36 +58,21 @@
         btnRemover.textContent = "Excluir";
         btnRemover.addEventListener("click", function () {
           if (!confirm("Excluir o usuário " + u.usuario + "?")) return;
-          Auth.salvarUsuarios(Auth.lerUsuarios().filter(function (x) {
-            return x.usuario.toLowerCase() !== u.usuario.toLowerCase();
-          }));
-          if (u.padrao) {
-            var removidos = [];
-            try { removidos = JSON.parse(localStorage.getItem("aigreja_usuarios_removidos")) || []; }
-            catch (e) {}
-            removidos.push(u.usuario.toLowerCase());
-            localStorage.setItem("aigreja_usuarios_removidos", JSON.stringify(removidos));
-          }
-          if (u.firebase && !Auth.sessaoFirebase()) {
-            alert("Este usuário está na nuvem. Entre como HullBr para excluí-lo de verdade.");
+          if (!Auth.sessaoFirebase()) {
+            alert("Entre como Douglas (administrador da nuvem) para excluir.");
             return;
           }
           if (editando === u.usuario) cancelarEdicao();
-          if (u.firebase) {
-            Auth.excluirUsuarioFirebase(u.usuario)
-              .then(function () {
-                usuariosNuvem = usuariosNuvem.filter(function (x) {
-                  return x.usuario.toLowerCase() !== u.usuario.toLowerCase();
-                });
-                desenharLista();
-                montarLista();
-              })
-              .catch(function () {
-                alert("Não consegui excluir " + u.usuario + " da nuvem. Saia e entre como HullBr e tente de novo.");
+          Auth.excluirUsuarioFirebase(u.usuario)
+            .then(function () {
+              usuariosNuvem = usuariosNuvem.filter(function (x) {
+                return x.usuario.toLowerCase() !== u.usuario.toLowerCase();
               });
-            return;
-          }
-          montarLista();
+              desenharLista(); montarLista();
+            })
+            .catch(function () {
+              alert("Não consegui excluir " + u.usuario + " da nuvem. Saia e entre como Douglas e tente de novo.");
+            });
         });
         acoes.appendChild(btnEditar);
         acoes.appendChild(btnRemover);
@@ -124,7 +102,7 @@
     document.getElementById("form-usuario").reset();
     document.getElementById("form-titulo").textContent = "Criar usuário";
     document.getElementById("senha-dica").textContent = "";
-    document.getElementById("btn-salvar").textContent = "Criar usuário";
+    document.getElementById("btn-salvar").textContent = "Salvar na nuvem";
     document.getElementById("btn-cancelar").hidden = true;
   }
   document.getElementById("btn-cancelar").addEventListener("click", cancelarEdicao);
@@ -146,7 +124,9 @@
     erro.hidden = true; ok.hidden = true;
     if (!nome) return;
 
-    var existente = Auth.acharUsuario(nome);
+    var existente = usuariosNuvem.filter(function (u) {
+      return u.usuario.toLowerCase() === nome.toLowerCase();
+    })[0];
     if (!editando && existente) {
       erro.textContent = "Já existe um usuário com esse nome.";
       erro.hidden = false;
@@ -163,149 +143,41 @@
       return;
     }
 
-    var salvar = function (hash) {
-      var lista = Auth.lerUsuarios();
-      if (editando) {
-        lista = lista.map(function (x) {
-          if (x.usuario.toLowerCase() !== editando.toLowerCase()) return x;
-          return { usuario: nome, hash: hash || x.hash, permissoes: permissoes };
-        });
-        ok.textContent = "Usuário " + nome + " atualizado.";
-      } else {
-        lista.push({ usuario: nome, hash: hash, permissoes: permissoes });
-        ok.textContent = "Usuário " + nome + " criado.";
-      }
-      Auth.salvarUsuarios(lista);
+
+    if (!Auth.sessaoFirebase()) {
+      erro.textContent = "Entre como Douglas (administrador da nuvem) para salvar. Nada é salvo neste aparelho.";
+      erro.hidden = false;
+      return;
+    }
+    var acao;
+    var jaNaNuvem = usuariosNuvem.some(function (u) {
+      return u.usuario.toLowerCase() === nome.toLowerCase();
+    });
+    if (!editando || (senha && !jaNaNuvem)) {
+      acao = Auth.criarUsuarioFirebase(nome, senha, permissoes);
+    } else if (senha) {
+      erro.textContent = "Troca de senha de usuário da nuvem é feita no console do Firebase; aqui você altera as permissões.";
+      erro.hidden = false;
+      return;
+    } else {
+      acao = Auth.salvarPermissoesFirebase(nome, permissoes);
+    }
+    acao.then(function () {
+      ok.textContent = "Usuário " + nome + " salvo e sincronizado com a nuvem.";
       ok.hidden = false;
       cancelarEdicao();
       montarLista();
-    };
-
-    if (Auth.sessaoFirebase()) {
-      var acao;
-      var jaNaNuvem = usuariosNuvem.some(function (u) {
-        return u.usuario.toLowerCase() === nome.toLowerCase();
-      });
-      if (!editando || (senha && !jaNaNuvem)) {
-        acao = Auth.criarUsuarioFirebase(nome, senha, permissoes);
-      } else if (senha) {
-        erro.textContent = "Troca de senha de usuário da nuvem é feita no console do Firebase; aqui você altera as permissões.";
-        erro.hidden = false;
-        return;
-      } else {
-        acao = Auth.salvarPermissoesFirebase(nome, permissoes);
-      }
-      acao.then(function () {
-        ok.textContent = "Usuário " + nome + (editando ? " atualizado" : " criado") +
-          " na nuvem (vale em todos os aparelhos).";
-        ok.hidden = false;
-        cancelarEdicao();
-        montarLista();
-      }).catch(function (e) {
-        erro.textContent = "Não consegui salvar na nuvem: " +
-          (e && e.code === "auth/email-already-in-use"
-            ? "já existe um usuário com esse nome." : "confira a conexão e tente de novo.");
-        erro.hidden = false;
-      });
-      return;
-    }
-    if (senha) Auth.hashSenha(senha).then(salvar);
-    else salvar(null);
-  });
-
-
-  // Sincroniza usuários criados neste computador (antes da nuvem):
-  // pede a senha de cada um (o site só guarda a senha embaralhada)
-  document.getElementById("btn-sincronizar").addEventListener("click", function () {
-    var ok = document.getElementById("sincronizar-ok");
-    ok.hidden = true;
-    if (!Auth.sessaoFirebase()) {
-      alert("Entre como HullBr (administrador da nuvem) para sincronizar.");
-      return;
-    }
-    var nomesNuvem = usuariosNuvem.map(function (u) { return u.usuario.toLowerCase(); });
-    var pendentes = Auth.lerUsuarios().filter(function (u) {
-      return nomesNuvem.indexOf(u.usuario.toLowerCase()) < 0;
+    }).catch(function (e) {
+      erro.textContent = "Não consegui salvar na nuvem: " +
+        (e && e.code === "auth/email-already-in-use"
+          ? "já existe um usuário com esse nome." : "confira a conexão e tente de novo.");
+      erro.hidden = false;
     });
-    if (!pendentes.length) {
-      ok.textContent = "Nada para sincronizar: todos os usuários deste computador já estão na nuvem.";
-      ok.hidden = false;
-      return;
-    }
-    var fila = pendentes.slice();
-    var feitos = [];
-    (function proximo() {
-      if (!fila.length) {
-        ok.textContent = "Sincronizados para a nuvem: " + feitos.join(", ") +
-          ". Agora eles entram em qualquer aparelho.";
-        ok.hidden = false;
-        montarLista();
-        return;
-      }
-      var u = fila.shift();
-      var senha = prompt("Senha do usuário " + u.usuario +
-        " (a mesma que ele usa, ou uma nova):");
-      if (!senha) { proximo(); return; }
-      Auth.criarUsuarioFirebase(u.usuario, senha, u.permissoes)
-        .then(function () { feitos.push(u.usuario); proximo(); })
-        .catch(function () {
-          alert("Não consegui sincronizar " + u.usuario + ". Seguindo para o próximo.");
-          proximo();
-        });
-    })();
   });
 
 
-  // Sincroniza conteúdo criado neste computador (antes da nuvem)
-  document.getElementById("btn-sincronizar-conteudo").addEventListener("click", function () {
-    var ok = document.getElementById("sincronizar-ok");
-    ok.hidden = true;
-    if (!Auth.sessaoFirebase()) {
-      alert("Entre como HullBr (administrador da nuvem) para sincronizar.");
-      return;
-    }
-    var itens = [];
-    ["forja", "bae", "enraizadas"].forEach(function (area) {
-      try {
-        (JSON.parse(localStorage.getItem("aigreja_conteudo_" + area)) || [])
-          .forEach(function (x) {
-            itens.push({ area: area, tipo: x.tipo, titulo: x.titulo,
-                         descricao: x.descricao || "", url: x.url || "" });
-          });
-      } catch (e) {}
-    });
-    try {
-      var filmes = JSON.parse(localStorage.getItem("aigreja_filmes_admin")) || {};
-      (filmes.personalizados || []).forEach(function (x) {
-        itens.push({ area: "filmes", tipo: "video", titulo: x.titulo,
-                     descricao: x.descricao || "", url: x.url || "" });
-      });
-      Object.keys(filmes.editados || {}).forEach(function (k) {
-        var x = filmes.editados[k];
-        if (x && x.titulo) itens.push({ area: "filmes", tipo: "video",
-          titulo: x.titulo, descricao: x.descricao || "", url: x.url || "" });
-      });
-    } catch (e) {}
-    if (!itens.length) {
-      ok.textContent = "Nada para sincronizar: nenhum vídeo, apostila ou filme criado neste computador.";
-      ok.hidden = false;
-      return;
-    }
-    if (!confirm("Enviar " + itens.length + " item(ns) deste computador para a nuvem?")) return;
-    var feitos = 0, falhas = 0;
-    var fila = itens.slice();
-    (function proximo() {
-      if (!fila.length) {
-        ok.textContent = "Conteúdo sincronizado: " + feitos + " item(ns) na nuvem" +
-          (falhas ? ", " + falhas + " falha(s)." : ". Agora aparece em todos os aparelhos.");
-        ok.hidden = false;
-        return;
-      }
-      Auth.salvarConteudoFirebase(fila.shift())
-        .then(function () { feitos++; proximo(); })
-        .catch(function () { falhas++; proximo(); });
-    })();
-  });
+
+
 
   document.getElementById("form-login").addEventListener("submit", function (ev) {
     ev.preventDefault();

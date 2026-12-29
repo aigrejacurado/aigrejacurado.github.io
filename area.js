@@ -170,14 +170,7 @@
           });
           return;
         }
-        if (item.personalizado) {
-          salvarPersonalizados(lerPersonalizados().filter(function (x) { return x.id !== item.id; }));
-        } else {
-          var removidos = lerRemovidos();
-          removidos.push(item.id);
-          localStorage.setItem(CHAVE_REMOVIDOS, JSON.stringify(removidos));
-        }
-        mostrarArea(usuarioAtual);
+        alert("Só é possível remover itens salvos na nuvem. Esta é uma vaga \"Em breve\" fixa da página.");
       });
       el.appendChild(remover);
     }
@@ -190,7 +183,7 @@
     itens.forEach(function (item) { grade.appendChild(cartao(item)); });
   }
 
-  var conteudoNuvem = null; // itens do Firebase (null = ainda não carregou)
+  var conteudoNuvem = []; // itens do Firebase (null = ainda não carregou)
   function carregarNuvem() {
     return Auth.aguardarFirebase().then(function (logado) {
       if (!logado) return null;
@@ -213,8 +206,8 @@
     document.getElementById("form-conteudo").hidden = !usuario.permissoes.admin;
     document.getElementById(area + "-quem").textContent = usuario.usuario;
     document.getElementById(area + "-papel").textContent = rotuloPermissoes(usuario);
-    var personalizados = conteudoNuvem !== null ? conteudoNuvem : lerPersonalizados();
-    var removidos = lerRemovidos();
+    var personalizados = conteudoNuvem;
+    var removidos = [];
     var vagasVideos = CONTEUDO.videos.filter(function (x) { return removidos.indexOf(x.id) < 0; });
     var vagasApostilas = CONTEUDO.apostilas.filter(function (x) { return removidos.indexOf(x.id) < 0; });
     var videos = personalizados.filter(function (x) { return x.tipo === "video"; });
@@ -261,7 +254,7 @@
     document.getElementById("conteudo-descricao").innerHTML =
       item.descricao ? limparHtml(item.descricao) : "";
     document.getElementById("conteudo-url").value = item.url || "";
-    document.getElementById("conteudo-salvar").textContent = "Salvar alterações";
+    document.getElementById("conteudo-salvar").textContent = "Salvar na nuvem";
     document.getElementById("conteudo-cancelar").hidden = false;
     document.getElementById("form-conteudo").scrollIntoView({ behavior: "smooth" });
   }
@@ -270,7 +263,7 @@
     document.getElementById("form-conteudo").reset();
     document.getElementById("conteudo-descricao").innerHTML = "";
     document.getElementById("conteudo-form-titulo").textContent = "Adicionar vídeo ou apostila";
-    document.getElementById("conteudo-salvar").textContent = "Adicionar";
+    document.getElementById("conteudo-salvar").textContent = "Salvar na nuvem";
     document.getElementById("conteudo-cancelar").hidden = true;
   }
   document.getElementById("conteudo-cancelar")
@@ -312,32 +305,28 @@
       }
       lista.push(registro);
     }
-    if (Auth.sessaoFirebase()) {
-      var itemNuvem = {
-        id: editandoItem && editandoItem.nuvem ? editandoItem.id : null,
-        area: area, tipo: tipo, titulo: titulo, descricao: descricao,
-        url: converterDrive(urlBruta, tipo),
-        criadoEm: editandoItem && editandoItem.criadoEm ? editandoItem.criadoEm : Date.now()
-      };
-      Auth.salvarConteudoFirebase(itemNuvem).then(function () {
-        ok.textContent = (tipo === "video" ? "Vídeo" : "Apostila") + " \"" + titulo +
-          "\" salvo na nuvem (vale em todos os aparelhos).";
-        ok.hidden = false;
-        cancelarEdicaoConteudo();
-        conteudoNuvem = null;
-        carregarNuvem();
-      }).catch(function () {
-        erro.textContent = "Não consegui salvar na nuvem. Confira se entrou como administrador do Firebase.";
-        erro.hidden = false;
-      });
+    if (!Auth.sessaoFirebase()) {
+      erro.textContent = "Entre como administrador da nuvem (Douglas) para salvar. Nada é salvo neste aparelho.";
+      erro.hidden = false;
       return;
     }
-    salvarPersonalizados(lista);
-    ok.textContent = (tipo === "video" ? "Vídeo" : "Apostila") + " \"" + titulo + "\" " +
-      (editandoItem ? "atualizado(a)." : "adicionado(a).");
-    ok.hidden = false;
-    cancelarEdicaoConteudo();
-    mostrarArea(usuarioAtual);
+    var itemNuvem = {
+      id: editandoItem && editandoItem.nuvem ? editandoItem.id : null,
+      area: area, tipo: tipo, titulo: titulo, descricao: descricao,
+      url: converterDrive(urlBruta, tipo),
+      criadoEm: editandoItem && editandoItem.criadoEm ? editandoItem.criadoEm : Date.now()
+    };
+    Auth.salvarConteudoFirebase(itemNuvem).then(function () {
+      ok.textContent = (tipo === "video" ? "Vídeo" : "Apostila") + " \"" + titulo +
+        "\" salvo e sincronizado com a nuvem.";
+      ok.hidden = false;
+      cancelarEdicaoConteudo();
+      conteudoNuvem = [];
+      carregarNuvem();
+    }).catch(function () {
+      erro.textContent = "Não consegui salvar na nuvem. Confira a conexão e tente de novo — nada foi salvo neste aparelho.";
+      erro.hidden = false;
+    });
   });
 
   document.querySelectorAll(".editor-barra button").forEach(function (btn) {

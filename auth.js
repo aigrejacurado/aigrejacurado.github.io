@@ -114,9 +114,9 @@
               });
             });
         })
-        .catch(function () { return entrarLocal(nome, senha); });
+        .catch(function () { return null; });
     }
-    return entrarLocal(nome, senha);
+    return Promise.resolve(null);
   }
   function sair() {
     sessionStorage.removeItem(CHAVE_SESSAO);
@@ -227,6 +227,18 @@
     }, { passive: true });
   });
   agendarLogoff();
+
+  // Formulário preenchido e não salvo: avisa ao sair (nada fica no aparelho)
+  var formularioSujo = false;
+  document.addEventListener("input", function (ev) {
+    if (ev.target.closest && ev.target.closest("#form-conteudo, #form-usuario, #form-filme")) {
+      formularioSujo = true;
+    }
+  });
+  document.addEventListener("submit", function () { formularioSujo = false; });
+  window.addEventListener("beforeunload", function (ev) {
+    if (formularioSujo) { ev.preventDefault(); ev.returnValue = ""; }
+  });
 
   window.IgrejaAuth = {
     MASTER: MASTER,
