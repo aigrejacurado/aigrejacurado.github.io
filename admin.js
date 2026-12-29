@@ -92,7 +92,7 @@
     document.getElementById("perm-bae").checked = !!u.permissoes.bae;
     document.getElementById("perm-enraizadas").checked = !!u.permissoes.enraizadas;
     document.getElementById("perm-admin").checked = !!u.permissoes.admin;
-    document.getElementById("btn-salvar").textContent = "Salvar alterações";
+    document.getElementById("btn-salvar").textContent = "Salvar na nuvem";
     document.getElementById("btn-cancelar").hidden = false;
     document.getElementById("form-usuario").scrollIntoView({ behavior: "smooth" });
   }
