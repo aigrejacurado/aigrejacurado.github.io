@@ -18,12 +18,12 @@
     return lista;
   }
   var CONTEUDOS = {
-    forja: { videos: vagas("video", "Vídeo de treinamento", 6),
-             apostilas: vagas("apostila", "Apostila", 6) },
-    bae:   { videos: vagas("video", "Vídeo da aula", 6),
-             apostilas: vagas("apostila", "Apostila", 6) },
-    enraizadas: { videos: vagas("video", "Vídeo", 6),
-                  apostilas: vagas("apostila", "Apostila", 6) }
+    forja: { videos: vagas("video", "Vídeo de treinamento", 1),
+             apostilas: vagas("apostila", "Apostila", 1) },
+    bae:   { videos: vagas("video", "Vídeo da aula", 1),
+             apostilas: vagas("apostila", "Apostila", 1) },
+    enraizadas: { videos: vagas("video", "Vídeo", 1),
+                  apostilas: vagas("apostila", "Apostila", 1) }
   };
   var CONTEUDO = CONTEUDOS[area] || { videos: [], apostilas: [] };
   var CHAVE_CONTEUDO = "aigreja_conteudo_" + area;
