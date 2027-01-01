@@ -5,8 +5,9 @@ rules_version = '2';
 // do Firebase deve ser refletida aqui, e vice-versa.
 //
 // Modelo:
-// - usuarios/{nome}: cadastro e permissões. Só administrador lista, cria,
-//   altera permissões e exclui. Cada usuário lê só o próprio documento e
+// - usuarios/{nome}: cadastro e permissões. Só o Douglas lista, cria,
+//   altera permissões e exclui; outros administradores editam o conteúdo
+//   do site, mas não gerenciam usuários. Cada usuário lê só o próprio documento e
 //   só pode desligar a própria marca de senha temporária depois de trocá-la
 //   — nunca alterar as próprias permissões.
 // - conteudo/{id}: vídeos/apostilas das áreas (forja, bae, enraizadas) só
@@ -41,6 +42,11 @@ service cloud.firestore {
     function souAdmin() {
       return souEu() && permissoes().admin == true;
     }
+    // Gestão de usuários é exclusiva do Douglas. Outros administradores
+    // editam o conteúdo do site, mas não criam nem alteram usuários.
+    function souDouglas() {
+      return souAdmin() && meuNome() == 'douglas';
+    }
     function tenhoArea(area) {
       return souEu() &&
         (permissoes().admin == true ||
@@ -58,10 +64,10 @@ service cloud.firestore {
 
     // ---------- usuários ----------
     match /usuarios/{usuarioId} {
-      allow get: if souAdmin() || (logado() && usuarioId == meuNome());
-      allow list: if souAdmin();
+      allow get: if souDouglas() || (logado() && usuarioId == meuNome());
+      allow list: if souDouglas();
 
-      allow create: if souAdmin()
+      allow create: if souDouglas()
         && request.resource.data.keys().hasOnly(
              ['usuario', 'descricao', 'permissoes', 'senhaTemporaria', 'uid'])
         && request.resource.data.usuario == usuarioId
@@ -76,7 +82,7 @@ service cloud.firestore {
       // O próprio usuário só desliga a marca de senha temporária (true->false)
       // depois de trocar a senha; nenhum outro campo pode mudar por ele.
       allow update: if
-        (souAdmin()
+        (souDouglas()
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['usuario', 'descricao', 'permissoes', 'senhaTemporaria'])
           && request.resource.data.usuario == resource.data.usuario
@@ -92,7 +98,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['senhaTemporaria']));
 
-      allow delete: if souAdmin()
+      allow delete: if souDouglas()
         && usuarioId != meuNome()
         && usuarioId != 'douglas';
     }

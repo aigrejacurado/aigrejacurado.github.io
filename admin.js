@@ -160,7 +160,7 @@
   document.getElementById("form-usuario").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var atual = Auth.sessaoAtual();
-    if (!Auth.temPermissao(atual, "admin")) return;
+    if (!Auth.podeGerenciarUsuarios(atual)) return;
     var nome = document.getElementById("novo-usuario").value.trim();
     var descricao = document.getElementById("nova-descricao").value.trim();
     var senha = document.getElementById("nova-senha").value;
@@ -240,7 +240,7 @@
       document.getElementById("login-senha").value
     ).then(function (usuario) {
       if (!usuario) { erro.hidden = false; return; }
-      if (!Auth.temPermissao(usuario, "admin")) { semPermissao.hidden = false; return; }
+      if (!Auth.podeGerenciarUsuarios(usuario)) { semPermissao.hidden = false; return; }
       mostrarArea(usuario);
     });
   });
@@ -253,6 +253,6 @@
   });
 
   Auth.restaurarSessao().then(function (sessao) {
-    if (sessao && Auth.temPermissao(sessao, "admin")) mostrarArea(sessao);
+    if (sessao && Auth.podeGerenciarUsuarios(sessao)) mostrarArea(sessao);
   });
 })();

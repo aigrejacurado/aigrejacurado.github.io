@@ -201,6 +201,12 @@
   function excluirConteudoFirebase(id) {
     return dbIgreja.collection("conteudo").doc(id).delete();
   }
+  // Gestão de usuários é exclusiva do Douglas, mesmo para quem tem
+  // permissão de Administrador (que edita o conteúdo do site).
+  function podeGerenciarUsuarios(usuario) {
+    return !!(usuario && usuario.permissoes && usuario.permissoes.admin &&
+      (usuario.usuario || "").trim().toLowerCase() === "douglas");
+  }
   function temPermissao(usuario, area) {
     return !!(usuario && usuario.permissoes &&
       (usuario.permissoes.admin || usuario.permissoes[area]));
@@ -246,6 +252,7 @@
     sessaoAtual: sessaoAtual,
     restaurarSessao: restaurarSessao,
     temPermissao: temPermissao,
+    podeGerenciarUsuarios: podeGerenciarUsuarios,
     sessaoFirebase: sessaoFirebase,
     aguardarFirebase: aguardarFirebase,
     listarUsuariosFirebase: listarUsuariosFirebase,
