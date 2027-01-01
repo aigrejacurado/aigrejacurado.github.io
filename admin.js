@@ -106,6 +106,18 @@
     document.getElementById("btn-cancelar").hidden = true;
   }
   document.getElementById("btn-cancelar").addEventListener("click", cancelarEdicao);
+  document.getElementById("btn-gerar-senha").addEventListener("click", function () {
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    var senha = "";
+    var buf = new Uint32Array(10);
+    crypto.getRandomValues(buf);
+    buf.forEach(function (n) { senha += chars[n % chars.length]; });
+    var campo = document.getElementById("nova-senha");
+    campo.type = "text";
+    campo.value = senha;
+    document.getElementById("senha-temporaria").checked = true;
+    campo.select();
+  });
 
   document.getElementById("form-usuario").addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -154,7 +166,7 @@
       return u.usuario.toLowerCase() === nome.toLowerCase();
     });
     if (!editando || (senha && !jaNaNuvem)) {
-      acao = Auth.criarUsuarioFirebase(nome, senha, permissoes);
+      acao = Auth.criarUsuarioFirebase(nome, senha, permissoes, document.getElementById("senha-temporaria").checked);
     } else if (senha) {
       erro.textContent = "Troca de senha de usuário da nuvem é feita no console do Firebase; aqui você altera as permissões.";
       erro.hidden = false;

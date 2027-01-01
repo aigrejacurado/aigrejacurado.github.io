@@ -106,17 +106,53 @@
           return dbIgreja.collection("usuarios").doc(chave).get()
             .then(function (doc) {
               var dados = doc.exists ? doc.data() : {};
-              return guardarSessao({
+              var usuario = guardarSessao({
                 usuario: dados.usuario || nome.trim(),
                 permissoes: dados.permissoes ||
                   { forja: false, bae: false, enraizadas: false, admin: false },
                 firebase: true
               });
+              if (dados.senhaTemporaria) {
+                return exigirTrocaSenha(usuario, chave);
+              }
+              return usuario;
             });
         })
         .catch(function () { return null; });
     }
     return Promise.resolve(null);
+  }
+
+  function exigirTrocaSenha(usuario, chave) {
+    return new Promise(function (resolve) {
+      var fundo = document.createElement("div");
+      fundo.style.cssText = "position:fixed;inset:0;background:rgba(3,39,46,.92);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem";
+      fundo.innerHTML =
+        '<form style="background:#fff;color:#063C46;border-radius:18px;padding:1.6rem;max-width:380px;width:100%;font-family:Inter,system-ui,sans-serif">' +
+        '<h2 style="margin:0 0 .4rem">Defina sua nova senha</h2>' +
+        '<p style="margin:0 0 1rem">Sua senha é temporária. Crie uma nova para continuar.</p>' +
+        '<label>Nova senha<br><input id="troca-nova" type="password" autocomplete="new-password" style="width:100%;padding:.7rem;margin:.3rem 0 .8rem;border:1px solid #b9d6da;border-radius:10px"></label>' +
+        '<label>Repita a nova senha<br><input id="troca-confirma" type="password" autocomplete="new-password" style="width:100%;padding:.7rem;margin:.3rem 0 .8rem;border:1px solid #b9d6da;border-radius:10px"></label>' +
+        '<p id="troca-erro" style="color:#b3261e" hidden></p>' +
+        '<button type="submit" style="width:100%;padding:.85rem;border:0;border-radius:999px;background:#063C46;color:#fff;font-weight:700;cursor:pointer">Salvar nova senha</button></form>';
+      document.body.appendChild(fundo);
+      fundo.querySelector("form").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var nova = fundo.querySelector("#troca-nova").value;
+        var conf = fundo.querySelector("#troca-confirma").value;
+        var erro = fundo.querySelector("#troca-erro");
+        function falhar(msg) { erro.textContent = msg; erro.hidden = false; }
+        if (nova.length < 6) return falhar("A nova senha precisa de pelo menos 6 caracteres.");
+        if (nova !== conf) return falhar("As senhas não conferem.");
+        authIgreja.currentUser.updatePassword(nova)
+          .then(function () {
+            return dbIgreja.collection("usuarios").doc(chave)
+              .set({ senhaTemporaria: false }, { merge: true });
+          })
+          .then(function () { fundo.remove(); resolve(usuario); })
+          .catch(function () { falhar("Não consegui trocar. Saia, entre de novo e tente outra vez."); });
+      });
+    });
   }
   function sair() {
     sessionStorage.removeItem(CHAVE_SESSAO);
@@ -156,7 +192,7 @@
       return lista;
     }).catch(function () { return []; });
   }
-  function criarUsuarioFirebase(nome, senha, permissoes) {
+  function criarUsuarioFirebase(nome, senha, permissoes, temporaria) {
     // App secundário para não deslogar o administrador
     var secundario = firebase.initializeApp(window.FIREBASE_CONFIG, "secundario-" + Date.now());
     return secundario.auth().createUserWithEmailAndPassword(emailDoUsuario(nome), senha)
@@ -164,7 +200,7 @@
       .then(function () { return secundario.delete(); })
       .then(function () {
         return dbIgreja.collection("usuarios").doc(nome.trim().toLowerCase())
-          .set({ usuario: nome.trim(), permissoes: permissoes });
+          .set({ usuario: nome.trim(), permissoes: permissoes, senhaTemporaria: !!temporaria });
       });
   }
   function salvarPermissoesFirebase(nome, permissoes) {
