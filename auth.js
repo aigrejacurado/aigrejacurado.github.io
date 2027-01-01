@@ -39,7 +39,7 @@
         var usuario = guardarSessao({
           usuario: dados.usuario || nomeDigitado || chave,
           permissoes: dados.permissoes ||
-            { forja: false, bae: false, enraizadas: false, admin: false },
+            { forja: false, bae: false, enraizadas: false, editor: false, admin: false },
           firebase: true
         });
         if (dados.senhaTemporaria) {
@@ -207,9 +207,16 @@
     return !!(usuario && usuario.permissoes && usuario.permissoes.admin &&
       (usuario.usuario || "").trim().toLowerCase() === "douglas");
   }
+  // Editor altera vídeos, apostilas e filmes em todas as áreas,
+  // mas não cria nem altera usuários (isso é só do Douglas).
+  function podeEditarConteudo(usuario) {
+    return !!(usuario && usuario.permissoes &&
+      (usuario.permissoes.admin || usuario.permissoes.editor));
+  }
   function temPermissao(usuario, area) {
     return !!(usuario && usuario.permissoes &&
-      (usuario.permissoes.admin || usuario.permissoes[area]));
+      (usuario.permissoes.admin || usuario.permissoes.editor ||
+       usuario.permissoes[area]));
   }
 
   // Logoff automático após 5 minutos de inatividade
@@ -253,6 +260,7 @@
     restaurarSessao: restaurarSessao,
     temPermissao: temPermissao,
     podeGerenciarUsuarios: podeGerenciarUsuarios,
+    podeEditarConteudo: podeEditarConteudo,
     sessaoFirebase: sessaoFirebase,
     aguardarFirebase: aguardarFirebase,
     listarUsuariosFirebase: listarUsuariosFirebase,

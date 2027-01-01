@@ -12,6 +12,7 @@
     if (u.permissoes.forja) partes.push("Forja");
     if (u.permissoes.bae) partes.push("BAI");
     if (u.permissoes.enraizadas) partes.push("Enraizadas");
+    if (u.permissoes.editor) partes.push("Editor");
     if (u.permissoes.admin) partes.push("Administrador");
     return partes.join(" + ") || "Sem permissões";
   }
@@ -129,6 +130,7 @@
     document.getElementById("perm-forja").checked = !!u.permissoes.forja;
     document.getElementById("perm-bae").checked = !!u.permissoes.bae;
     document.getElementById("perm-enraizadas").checked = !!u.permissoes.enraizadas;
+    document.getElementById("perm-editor").checked = !!u.permissoes.editor;
     document.getElementById("perm-admin").checked = !!u.permissoes.admin;
     document.getElementById("btn-salvar").textContent = "Salvar na nuvem";
     document.getElementById("btn-cancelar").hidden = false;
@@ -168,6 +170,7 @@
       forja: document.getElementById("perm-forja").checked,
       bae: document.getElementById("perm-bae").checked,
       enraizadas: document.getElementById("perm-enraizadas").checked,
+      editor: document.getElementById("perm-editor").checked,
       admin: document.getElementById("perm-admin").checked
     };
     var erro = document.getElementById("usuario-erro");

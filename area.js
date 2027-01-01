@@ -99,6 +99,7 @@
 
   function rotuloPermissoes(u) {
     if (u.permissoes.admin) return "Administrador";
+    if (u.permissoes.editor) return "Editor";
     var partes = [];
     if (u.permissoes.forja) partes.push("Forja");
     if (u.permissoes.bae) partes.push("BAI");
@@ -150,7 +151,7 @@
       });
     }
     el.appendChild(botao);
-    if (usuarioAtual && usuarioAtual.permissoes.admin) {
+    if (usuarioAtual && Auth.podeEditarConteudo(usuarioAtual)) {
       var editar = document.createElement("button");
       editar.type = "button";
       editar.className = "admin-editar area-remover";
@@ -202,8 +203,8 @@
     usuarioAtual = usuario;
     elLogin.hidden = true;
     elArea.hidden = false;
-    // Formulário de adicionar conteúdo: só Administrador
-    document.getElementById("form-conteudo").hidden = !usuario.permissoes.admin;
+    // Formulário de adicionar conteúdo: Editor ou Administrador
+    document.getElementById("form-conteudo").hidden = !Auth.podeEditarConteudo(usuario);
     document.getElementById(area + "-quem").textContent = usuario.usuario;
     document.getElementById(area + "-papel").textContent = rotuloPermissoes(usuario);
     var personalizados = conteudoNuvem;
@@ -271,7 +272,7 @@
 
   document.getElementById("form-conteudo").addEventListener("submit", function (ev) {
     ev.preventDefault();
-    if (!usuarioAtual || !usuarioAtual.permissoes.admin) return;
+    if (!usuarioAtual || !Auth.podeEditarConteudo(usuarioAtual)) return;
     var tipo = document.getElementById("conteudo-tipo").value;
     var titulo = document.getElementById("conteudo-titulo").value.trim();
     var descricao = limparHtml(document.getElementById("conteudo-descricao").innerHTML);
@@ -306,7 +307,7 @@
       lista.push(registro);
     }
     if (!Auth.sessaoFirebase()) {
-      erro.textContent = "Entre como administrador da nuvem (Douglas) para salvar. Nada é salvo neste aparelho.";
+      erro.textContent = "Entre com um usuário Editor ou Administrador para salvar. Nada é salvo neste aparelho.";
       erro.hidden = false;
       return;
     }

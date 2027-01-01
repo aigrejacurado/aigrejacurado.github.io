@@ -16,8 +16,7 @@
   }
   function salvar(dados) { localStorage.setItem(CHAVE, JSON.stringify(dados)); }
   function ehAdmin() {
-    var u = Auth.sessaoAtual();
-    return !!(u && u.permissoes.admin);
+    return Auth.podeEditarConteudo(Auth.sessaoAtual());
   }
 
   function converterDrive(url) {
@@ -152,7 +151,7 @@
       var titulo = cartao.querySelector("h2").textContent.trim();
       if (!confirm('Remover "' + titulo + '" da página?')) return;
       if (!Auth.sessaoFirebase()) {
-        alert("Entre como Douglas (administrador da nuvem) para excluir.");
+        alert("Entre com um usuário Editor ou Administrador para excluir.");
         return;
       }
       if (ref.tipo === "existente") {
@@ -247,7 +246,7 @@
       return;
     }
     if (!Auth.sessaoFirebase()) {
-      erro.textContent = "Entre como Douglas (administrador da nuvem) para salvar. Nada é salvo neste aparelho.";
+      erro.textContent = "Entre com um usuário Editor ou Administrador para salvar. Nada é salvo neste aparelho.";
       erro.hidden = false;
       return;
     }
@@ -287,7 +286,7 @@
       document.getElementById("filmes-senha").value
     ).then(function (usuario) {
       var erro = document.getElementById("filmes-login-erro");
-      if (!usuario || !usuario.permissoes.admin) { erro.hidden = false; return; }
+      if (!Auth.podeEditarConteudo(usuario)) { erro.hidden = false; return; }
       erro.hidden = true;
       document.getElementById("filmes-login").hidden = true;
       montar();
