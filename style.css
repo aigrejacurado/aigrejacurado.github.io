@@ -715,3 +715,6 @@ img, video, iframe { max-width: 100%; }
   .capa-play .acoes { gap: 12px; }
   .capa-play .botao { padding: 1rem 1.2rem; }
 }
+@media (max-width: 640px) {
+  .capa-play .capa-texto { background-color: transparent; }
+}
