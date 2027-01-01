@@ -11,7 +11,7 @@
     var partes = [];
     if (u.permissoes.forja) partes.push("Forja");
     if (u.permissoes.bae) partes.push("BAI");
-    if (u.permissoes.enraizadas) partes.push("As Enraizadas");
+    if (u.permissoes.enraizadas) partes.push("Enraizadas");
     if (u.permissoes.admin) partes.push("Administrador");
     return partes.join(" + ") || "Sem permissões";
   }
