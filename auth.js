@@ -207,6 +207,10 @@
     return dbIgreja.collection("usuarios").doc(nome.trim().toLowerCase())
       .set({ usuario: nome.trim(), descricao: descricao || "", permissoes: permissoes }, { merge: true });
   }
+  function exigirTrocaSenhaFirebase(nome) {
+    return dbIgreja.collection("usuarios").doc(nome.trim().toLowerCase())
+      .set({ senhaTemporaria: true }, { merge: true });
+  }
   function excluirUsuarioFirebase(nome) {
     return dbIgreja.collection("usuarios").doc(nome.trim().toLowerCase()).delete();
   }
@@ -293,6 +297,7 @@
     criarUsuarioFirebase: criarUsuarioFirebase,
     salvarPermissoesFirebase: salvarPermissoesFirebase,
     excluirUsuarioFirebase: excluirUsuarioFirebase,
+    exigirTrocaSenhaFirebase: exigirTrocaSenhaFirebase,
     listarConteudoFirebase: listarConteudoFirebase,
     salvarConteudoFirebase: salvarConteudoFirebase,
     excluirConteudoFirebase: excluirConteudoFirebase

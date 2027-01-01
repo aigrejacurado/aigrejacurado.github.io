@@ -80,7 +80,21 @@
             alert("Não consegui excluir " + u.usuario + " da nuvem.");
           });
         });
+        var btnTroca = document.createElement("button");
+        btnTroca.type = "button"; btnTroca.className = "admin-editar";
+        btnTroca.textContent = "Trocar senha";
+        btnTroca.title = "Obriga o usuário a definir uma nova senha no próximo acesso";
+        btnTroca.addEventListener("click", function () {
+          if (!confirm("Obrigar " + u.usuario + " a trocar a senha no próximo acesso?")) return;
+          Auth.exigirTrocaSenhaFirebase(u.usuario).then(function () {
+            alert("Pronto. No próximo acesso, " + u.usuario + " terá que definir uma nova senha antes de entrar.");
+          }).catch(function () {
+            alert("Não consegui marcar a troca de senha. Tente de novo.");
+          });
+        });
         tdAcoes.appendChild(btnEditar);
+        tdAcoes.appendChild(document.createTextNode(" "));
+        tdAcoes.appendChild(btnTroca);
         tdAcoes.appendChild(document.createTextNode(" "));
         tdAcoes.appendChild(btnRemover);
       } else {
