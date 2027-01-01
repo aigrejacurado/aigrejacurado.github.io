@@ -637,3 +637,39 @@ img, video, iframe { max-width: 100%; }
   border-bottom-color: var(--petroleo);
 }
 .forja-grade[hidden] { display: none !important; }
+
+/* Página inicial IgrejaPLAY: arte em todo o fundo, botões nas ondas */
+.pagina-inicial { background: #03272e; }
+.capa-play {
+  max-width: none; margin: 0; padding: 0;
+  min-height: calc(100vh - 150px);
+  display: flex; align-items: flex-end; justify-content: center;
+  background:
+    linear-gradient(rgba(3,32,38,.05), rgba(3,32,38,.28) 72%, rgba(3,32,38,.55)),
+    url("assets/igreja-play.jpg") center 18% / cover no-repeat,
+    #03272e;
+}
+.capa-play .capa-texto {
+  width: 100%; max-width: 1180px; margin: 0 auto;
+  padding: 52vh 1rem 2.6rem;
+}
+.capa-play .acoes { justify-content: center; }
+.capa-play .botao-contorno {
+  background: rgba(3,39,46,.48); backdrop-filter: blur(6px);
+  border-color: rgba(255,255,255,.75);
+}
+.capa-play .botao:hover {
+  background: #19e3c2; border-color: #19e3c2; color: #03272e;
+}
+.pagina-inicial footer {
+  background: #04282f; color: #d7ecee; padding: 1.4rem 1rem 1.8rem;
+}
+@media (max-width: 640px) {
+  .capa-play {
+    min-height: calc(100svh - 140px);
+    background-position: center 12%;
+  }
+  .capa-play .capa-texto { padding: 44svh .9rem 1.8rem; }
+  .capa-play .acoes { flex-direction: column; align-items: stretch; }
+  .capa-play .botao { text-align: center; }
+}
