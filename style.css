@@ -718,3 +718,17 @@ img, video, iframe { max-width: 100%; }
 @media (max-width: 640px) {
   .capa-play .capa-texto { background-color: transparent; }
 }
+
+/* Celular na horizontal: arte inteira, botões menores nas ondas */
+@media (orientation: landscape) and (max-height: 500px) {
+  .capa-play {
+    height: calc(100vh - 118px);
+    background:
+      linear-gradient(rgba(3,32,38,0), rgba(3,32,38,.18)),
+      url("assets/igreja-play-wide.jpg") center / contain no-repeat,
+      #03272e;
+  }
+  .capa-play .capa-texto { bottom: 3%; padding: 0 .6rem; }
+  .capa-play .acoes { gap: 8px; flex-wrap: nowrap; }
+  .capa-play .botao { padding: .55rem .9rem; font-size: .82rem; white-space: nowrap; }
+}
