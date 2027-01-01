@@ -796,3 +796,11 @@ img, video, iframe { max-width: 100%; }
   border-bottom: 1px solid #e3ecee;
 }
 .admin-tabela th { background: #f2f7f8; color: #063C46; }
+.admin-form label.senha-temporaria-opcao {
+  display: flex !important; flex-direction: row; align-items: flex-start;
+  justify-content: flex-start; text-align: left; gap: .45rem;
+}
+.admin-form label.senha-temporaria-opcao input[type="checkbox"] {
+  width: auto !important; flex: 0 0 auto; margin: .18rem 0 0;
+}
+.admin-form label.senha-temporaria-opcao span { flex: 1; }
