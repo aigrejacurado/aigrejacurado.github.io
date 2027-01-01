@@ -187,12 +187,12 @@
       var lista = [];
       snap.forEach(function (doc) {
         var d = doc.data();
-        lista.push({ usuario: d.usuario || doc.id, permissoes: d.permissoes, firebase: true });
+        lista.push({ usuario: d.usuario || doc.id, descricao: d.descricao || "", permissoes: d.permissoes, firebase: true });
       });
       return lista;
     }).catch(function () { return []; });
   }
-  function criarUsuarioFirebase(nome, senha, permissoes, temporaria) {
+  function criarUsuarioFirebase(nome, senha, permissoes, temporaria, descricao) {
     // App secundário para não deslogar o administrador
     var secundario = firebase.initializeApp(window.FIREBASE_CONFIG, "secundario-" + Date.now());
     return secundario.auth().createUserWithEmailAndPassword(emailDoUsuario(nome), senha)
@@ -200,12 +200,12 @@
       .then(function () { return secundario.delete(); })
       .then(function () {
         return dbIgreja.collection("usuarios").doc(nome.trim().toLowerCase())
-          .set({ usuario: nome.trim(), permissoes: permissoes, senhaTemporaria: !!temporaria });
+          .set({ usuario: nome.trim(), descricao: descricao || "", permissoes: permissoes, senhaTemporaria: !!temporaria });
       });
   }
-  function salvarPermissoesFirebase(nome, permissoes) {
+  function salvarPermissoesFirebase(nome, permissoes, descricao) {
     return dbIgreja.collection("usuarios").doc(nome.trim().toLowerCase())
-      .set({ usuario: nome.trim(), permissoes: permissoes }, { merge: true });
+      .set({ usuario: nome.trim(), descricao: descricao || "", permissoes: permissoes }, { merge: true });
   }
   function excluirUsuarioFirebase(nome) {
     return dbIgreja.collection("usuarios").doc(nome.trim().toLowerCase()).delete();

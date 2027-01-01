@@ -35,26 +35,34 @@
     });
     desenharLista();
   }
+  var DESCRICOES_PADRAO = { douglas: "Administrador Geral", george: "Líder de Jovens" };
+  function descricaoDe(u) {
+    return u.descricao || DESCRICOES_PADRAO[u.usuario.toLowerCase()] || "—";
+  }
   function desenharLista() {
-    var lista = document.getElementById("admin-lista");
-    lista.innerHTML = "";
-    var todos = usuariosNuvem;
-    todos.forEach(function (u) {
-      var li = document.createElement("li");
-      var texto = document.createElement("span");
-      texto.textContent = u.usuario + " — " + rotulo(u);
-      li.appendChild(texto);
-      if (!u.master && u.usuario.toLowerCase() !== "hullbr" && u.usuario.toLowerCase() !== "douglas") {
-        var acoes = document.createElement("span");
-        acoes.className = "admin-acoes";
+    var corpo = document.getElementById("admin-lista");
+    var termo = (document.getElementById("pesquisa-usuario").value || "")
+      .trim().toLowerCase();
+    corpo.innerHTML = "";
+    usuariosNuvem.forEach(function (u) {
+      var direitos = rotulo(u);
+      var textoBusca = (u.usuario + " " + descricaoDe(u) + " " + direitos).toLowerCase();
+      if (termo && textoBusca.indexOf(termo) < 0) return;
+      var tr = document.createElement("tr");
+      [u.usuario, descricaoDe(u), direitos].forEach(function (valor, i) {
+        var td = document.createElement("td");
+        td.textContent = valor;
+        if (i === 0) td.style.fontWeight = "700";
+        tr.appendChild(td);
+      });
+      var tdAcoes = document.createElement("td");
+      if (u.usuario.toLowerCase() !== "douglas") {
         var btnEditar = document.createElement("button");
-        btnEditar.type = "button";
-        btnEditar.className = "admin-editar";
+        btnEditar.type = "button"; btnEditar.className = "admin-editar";
         btnEditar.textContent = "Editar";
         btnEditar.addEventListener("click", function () { iniciarEdicao(u); });
         var btnRemover = document.createElement("button");
-        btnRemover.type = "button";
-        btnRemover.className = "forja-remover";
+        btnRemover.type = "button"; btnRemover.className = "forja-remover";
         btnRemover.textContent = "Excluir";
         btnRemover.addEventListener("click", function () {
           if (!confirm("Excluir o usuário " + u.usuario + "?")) return;
@@ -63,29 +71,45 @@
             return;
           }
           if (editando === u.usuario) cancelarEdicao();
-          Auth.excluirUsuarioFirebase(u.usuario)
-            .then(function () {
-              usuariosNuvem = usuariosNuvem.filter(function (x) {
-                return x.usuario.toLowerCase() !== u.usuario.toLowerCase();
-              });
-              desenharLista(); montarLista();
-            })
-            .catch(function () {
-              alert("Não consegui excluir " + u.usuario + " da nuvem. Saia e entre como Douglas e tente de novo.");
+          Auth.excluirUsuarioFirebase(u.usuario).then(function () {
+            usuariosNuvem = usuariosNuvem.filter(function (x) {
+              return x.usuario.toLowerCase() !== u.usuario.toLowerCase();
             });
+            desenharLista(); montarLista();
+          }).catch(function () {
+            alert("Não consegui excluir " + u.usuario + " da nuvem.");
+          });
         });
-        acoes.appendChild(btnEditar);
-        acoes.appendChild(btnRemover);
-        li.appendChild(acoes);
+        tdAcoes.appendChild(btnEditar);
+        tdAcoes.appendChild(document.createTextNode(" "));
+        tdAcoes.appendChild(btnRemover);
+      } else {
+        var btnEditarD = document.createElement("button");
+        btnEditarD.type = "button"; btnEditarD.className = "admin-editar";
+        btnEditarD.textContent = "Editar";
+        btnEditarD.addEventListener("click", function () { iniciarEdicao(u); });
+        tdAcoes.appendChild(btnEditarD);
       }
-      lista.appendChild(li);
+      tr.appendChild(tdAcoes);
+      corpo.appendChild(tr);
     });
+    if (!corpo.children.length) {
+      var trVazio = document.createElement("tr");
+      var tdVazio = document.createElement("td");
+      tdVazio.colSpan = 4;
+      tdVazio.textContent = "Nenhum usuário encontrado.";
+      trVazio.appendChild(tdVazio);
+      corpo.appendChild(trVazio);
+    }
   }
+  document.getElementById("pesquisa-usuario")
+    .addEventListener("input", desenharLista);
 
   function iniciarEdicao(u) {
     editando = u.usuario;
     document.getElementById("form-titulo").textContent = "Editar usuário";
     document.getElementById("novo-usuario").value = u.usuario;
+    document.getElementById("nova-descricao").value = descricaoDe(u) === "—" ? "" : descricaoDe(u);
     document.getElementById("nova-senha").value = "";
     document.getElementById("senha-dica").textContent = "(deixe em branco para manter a atual)";
     document.getElementById("perm-forja").checked = !!u.permissoes.forja;
@@ -124,6 +148,7 @@
     var atual = Auth.sessaoAtual();
     if (!Auth.temPermissao(atual, "admin")) return;
     var nome = document.getElementById("novo-usuario").value.trim();
+    var descricao = document.getElementById("nova-descricao").value.trim();
     var senha = document.getElementById("nova-senha").value;
     var permissoes = {
       forja: document.getElementById("perm-forja").checked,
@@ -166,13 +191,13 @@
       return u.usuario.toLowerCase() === nome.toLowerCase();
     });
     if (!editando || (senha && !jaNaNuvem)) {
-      acao = Auth.criarUsuarioFirebase(nome, senha, permissoes, document.getElementById("senha-temporaria").checked);
+      acao = Auth.criarUsuarioFirebase(nome, senha, permissoes, document.getElementById("senha-temporaria").checked, descricao);
     } else if (senha) {
       erro.textContent = "Troca de senha de usuário da nuvem é feita no console do Firebase; aqui você altera as permissões.";
       erro.hidden = false;
       return;
     } else {
-      acao = Auth.salvarPermissoesFirebase(nome, permissoes);
+      acao = Auth.salvarPermissoesFirebase(nome, permissoes, descricao);
     }
     acao.then(function () {
       ok.textContent = "Usuário " + nome + " salvo e sincronizado com a nuvem.";

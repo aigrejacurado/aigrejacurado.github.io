@@ -62,10 +62,12 @@
           <h2 id="form-titulo">Criar usuário</h2>
           <label for="novo-usuario">Usuário / e-mail</label>
           <input id="novo-usuario" type="text" required>
+          <label for="nova-descricao">Descrição</label>
+          <input id="nova-descricao" type="text" placeholder="Ex.: Líder de jovens, equipe de mídia, suporte">
           <label for="nova-senha">Senha <span id="senha-dica"></span></label>
           <input id="nova-senha" type="password" autocomplete="new-password">
           <button class="botao admin-cancelar" type="button" id="btn-gerar-senha">Gerar senha temporária</button>
-          <label><input type="checkbox" id="senha-temporaria"> Senha temporária — obrigar troca no primeiro acesso</label>
+          <label class="senha-temporaria-opcao"><input type="checkbox" id="senha-temporaria"> <span>Senha temporária — obrigar troca no primeiro acesso</span></label>
           <fieldset class="admin-permissoes">
             <legend>Permissões de visualização</legend>
             <label><input type="checkbox" id="perm-forja"> Forja</label>
@@ -82,7 +84,13 @@
         <div class="forja-caixa admin-lista-caixa">
           <h2>Usuários cadastrados</h2>
           <p class="forja-ok" id="sincronizar-ok" hidden></p>
-          <ul class="forja-lista" id="admin-lista"></ul>
+          <input id="pesquisa-usuario" type="search" placeholder="Pesquisar por usuário, descrição ou direitos...">
+          <div class="admin-tabela-rolagem">
+            <table class="admin-tabela">
+              <thead><tr><th>Usuário</th><th>Descrição</th><th>Direitos</th><th>Ações</th></tr></thead>
+              <tbody id="admin-lista"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
