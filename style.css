@@ -732,3 +732,26 @@ img, video, iframe { max-width: 100%; }
   .capa-play .acoes { gap: 8px; flex-wrap: nowrap; }
   .capa-play .botao { padding: .55rem .9rem; font-size: .82rem; white-space: nowrap; }
 }
+
+/* Celular em pé conforme referência: arte em todo o fundo, botões de vidro */
+@media (max-width: 640px) and (orientation: portrait) {
+  .capa-play {
+    min-height: calc(100svh - 132px);
+    background:
+      linear-gradient(rgba(3,32,38,.02) 52%, rgba(3,39,46,.55) 60%, #03272e 66%),
+      url("assets/igreja-play.jpg") center -6% / 112% auto no-repeat,
+      #03272e;
+  }
+  .capa-play .capa-texto {
+    padding: 46svh 1.4rem 1.6rem;
+    background-color: transparent;
+  }
+  .capa-play .acoes { gap: 10px; width: 100%; }
+  .capa-play .botao { width: 100%; }
+  .capa-play .botao { padding: .8rem 1rem; font-size: .95rem; }
+  .capa-play .botao-contorno {
+    background: rgba(255,255,255,.10);
+    border-color: rgba(255,255,255,.28);
+    backdrop-filter: blur(8px);
+  }
+}
