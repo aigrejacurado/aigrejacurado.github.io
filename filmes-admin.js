@@ -314,4 +314,5 @@
 
   montar();
   carregarNuvem();
+  Auth.restaurarSessao().then(function () { montar(); });
 })();

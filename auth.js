@@ -1,126 +1,99 @@
-// A Igreja — autenticação e permissões (protótipo no navegador).
-// Áreas: "forja", "bae" e "admin". Administrador acessa tudo.
-// Usuários criados ficam no localStorage deste navegador; para valer em
-// todos os aparelhos é preciso um backend (Apps Script + planilha).
+// A Igreja — autenticação e permissões (Firebase).
+// A sessão só existe depois do login no Firebase e as permissões são
+// buscadas no Firestore a cada abertura de página. Nada de usuários,
+// senhas ou permissões guardados no navegador: o que estiver no
+// sessionStorage/localStorage não concede acesso a área nenhuma.
 (function () {
   "use strict";
 
-  var MASTER = {
-    usuario: "HullBr",
-    hash: "33af2aab55e12838994277760755099d7b33000487b4abf172e64883beaec6f5",
-    permissoes: { forja: true, bae: true, enraizadas: true, admin: true },
-    master: true
-  };
+  var sessaoMemoria = null;
 
-  var CHAVE_USUARIOS = "aigreja_usuarios";
-  var CHAVE_SESSAO = "aigreja_sessao";
-
-  function normalizar(u) {
-    if (!u.permissoes) {
-      // Migra o formato antigo (papel: membro/admin/master)
-      u.permissoes = {
-        forja: true,
-        bae: u.papel === "admin" || u.papel === "master",
-        enraizadas: u.papel === "admin" || u.papel === "master",
-        admin: u.papel === "admin" || u.papel === "master"
-      };
-      delete u.papel;
-    }
-    return u;
-  }
-
-  function lerUsuarios() {
-    var lista = [];
-    try { lista = JSON.parse(localStorage.getItem(CHAVE_USUARIOS)) || []; } catch (e) {}
-    if (!lista.length) {
-      // Migra usuários criados na primeira versão da Forja
-      try { lista = JSON.parse(localStorage.getItem("aforja_usuarios")) || []; } catch (e) {}
-    }
-    return lista.map(normalizar);
-  }
-  function salvarUsuarios(lista) {
-    localStorage.setItem(CHAVE_USUARIOS, JSON.stringify(lista.map(normalizar)));
-  }
-  // Usuários padrão (valem em qualquer aparelho)
-  var PADROES = [
-    MASTER,
-    { usuario: "george", hash: "a09036fe4e350d8ebb1474f886f86b4f098c4ea89ec1cd2bac8d3e681db52a91", padrao: true,
-      permissoes: { forja: true, bae: true, enraizadas: true, admin: false } }
-  ];
-  function todosUsuarios() {
-    var salvos = lerUsuarios();
-    var removidos = [];
-    try { removidos = JSON.parse(localStorage.getItem("aigreja_usuarios_removidos")) || []; }
-    catch (e) {}
-    var nomes = salvos.map(function (u) { return u.usuario.toLowerCase(); });
-    var padroes = PADROES.filter(function (u) {
-      return nomes.indexOf(u.usuario.toLowerCase()) < 0 &&
-             removidos.indexOf(u.usuario.toLowerCase()) < 0;
-    });
-    return padroes.concat(salvos);
-  }
-
-  function acharUsuario(nome) {
-    nome = (nome || "").trim().toLowerCase();
-    var todos = todosUsuarios();
-    for (var i = 0; i < todos.length; i++) {
-      if (todos[i].usuario.toLowerCase() === nome) return todos[i];
-    }
-    return null;
-  }
-
-  function hashSenha(senha) {
-    var dados = new TextEncoder().encode("a-forja:" + senha);
-    return crypto.subtle.digest("SHA-256", dados).then(function (buf) {
-      return Array.from(new Uint8Array(buf)).map(function (b) {
-        return b.toString(16).padStart(2, "0");
-      }).join("");
-    });
-  }
+  // Limpa resquícios das versões antigas (login local) deste navegador.
+  try {
+    localStorage.removeItem("aigreja_usuarios");
+    localStorage.removeItem("aforja_usuarios");
+    localStorage.removeItem("aigreja_usuarios_removidos");
+    sessionStorage.removeItem("aigreja_sessao");
+  } catch (e) {}
 
   function emailDoUsuario(nome) {
     return (nome || "").trim().toLowerCase() + "@aigreja.local";
   }
+  function chaveDoEmail(email) {
+    return (email || "").split("@")[0].toLowerCase();
+  }
   function guardarSessao(usuario) {
-    sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({
-      usuario: usuario.usuario, permissoes: usuario.permissoes,
-      master: !!usuario.master, padrao: !!usuario.padrao,
-      firebase: !!usuario.firebase
-    }));
+    sessaoMemoria = usuario;
     agendarLogoff();
     return usuario;
   }
-  function entrarLocal(nome, senha) {
-    var usuario = acharUsuario(nome);
-    return hashSenha(senha).then(function (hash) {
-      if (!usuario || usuario.hash !== hash) return null;
-      return guardarSessao(usuario);
-    });
+  function sessaoAtual() {
+    return sessaoMemoria;
   }
+
+  function carregarPermissoes(chave, nomeDigitado) {
+    return dbIgreja.collection("usuarios").doc(chave).get()
+      .then(function (doc) {
+        if (!doc.exists) return null;
+        var dados = doc.data();
+        var usuario = guardarSessao({
+          usuario: dados.usuario || nomeDigitado || chave,
+          permissoes: dados.permissoes ||
+            { forja: false, bae: false, enraizadas: false, admin: false },
+          firebase: true
+        });
+        if (dados.senhaTemporaria) {
+          return exigirTrocaSenha(usuario, chave);
+        }
+        return usuario;
+      });
+  }
+
   function entrar(nome, senha) {
-    // 1) Tenta o Firebase (usuários valem em qualquer aparelho)
-    if (window.authIgreja && window.dbIgreja) {
-      return authIgreja.signInWithEmailAndPassword(emailDoUsuario(nome), senha)
-        .then(function (cred) {
-          var chave = (nome || "").trim().toLowerCase();
-          return dbIgreja.collection("usuarios").doc(chave).get()
-            .then(function (doc) {
-              var dados = doc.exists ? doc.data() : {};
-              var usuario = guardarSessao({
-                usuario: dados.usuario || nome.trim(),
-                permissoes: dados.permissoes ||
-                  { forja: false, bae: false, enraizadas: false, admin: false },
-                firebase: true
-              });
-              if (dados.senhaTemporaria) {
-                return exigirTrocaSenha(usuario, chave);
-              }
-              return usuario;
-            });
-        })
-        .catch(function () { return null; });
-    }
-    return Promise.resolve(null);
+    if (!window.authIgreja || !window.dbIgreja) return Promise.resolve(null);
+    // Sessão só nesta aba do navegador: fechou a aba, precisa logar de novo.
+    return authIgreja.setPersistence(firebase.auth.Auth.Persistence.SESSION)
+      .catch(function () {})
+      .then(function () {
+        return authIgreja.signInWithEmailAndPassword(emailDoUsuario(nome), senha);
+      })
+      .then(function () {
+        return carregarPermissoes((nome || "").trim().toLowerCase(), nome.trim());
+      })
+      .then(function (usuario) {
+        if (!usuario) {
+          // Conta existe no Authentication, mas sem cadastro/permissões:
+          // não concede acesso e encerra a sessão.
+          return authIgreja.signOut().catch(function () {}).then(function () {
+            return null;
+          });
+        }
+        return usuario;
+      })
+      .catch(function () { return null; });
+  }
+
+  // Restaura a sessão ao abrir uma página: confirma o login no Firebase
+  // e busca as permissões atuais no Firestore (nunca do navegador).
+  function restaurarSessao() {
+    if (sessaoMemoria) return Promise.resolve(sessaoMemoria);
+    if (!window.authIgreja || !window.dbIgreja) return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var parar = authIgreja.onAuthStateChanged(function (user) {
+        parar();
+        if (!user) return resolve(null);
+        carregarPermissoes(chaveDoEmail(user.email))
+          .then(function (usuario) {
+            if (!usuario) {
+              return authIgreja.signOut().catch(function () {})
+                .then(function () { resolve(null); });
+            }
+            resolve(usuario);
+          })
+          .catch(function () { resolve(null); });
+      });
+      setTimeout(function () { resolve(sessaoMemoria); }, 5000);
+    });
   }
 
   function exigirTrocaSenha(usuario, chave) {
@@ -142,7 +115,7 @@
         var conf = fundo.querySelector("#troca-confirma").value;
         var erro = fundo.querySelector("#troca-erro");
         function falhar(msg) { erro.textContent = msg; erro.hidden = false; }
-        if (nova.length < 6) return falhar("A nova senha precisa de pelo menos 6 caracteres.");
+        if (nova.length < 10) return falhar("A nova senha precisa de pelo menos 10 caracteres.");
         if (nova !== conf) return falhar("As senhas não conferem.");
         authIgreja.currentUser.updatePassword(nova)
           .then(function () {
@@ -154,17 +127,11 @@
       });
     });
   }
+
   function sair() {
-    sessionStorage.removeItem(CHAVE_SESSAO);
+    sessaoMemoria = null;
+    try { sessionStorage.removeItem("aigreja_sessao"); } catch (e) {}
     if (window.authIgreja) authIgreja.signOut().catch(function () {});
-  }
-  function sessaoAtual() {
-    try {
-      var s = JSON.parse(sessionStorage.getItem(CHAVE_SESSAO));
-      if (!s) return null;
-      if (s.permissoes) return s;
-      return acharUsuario(s.usuario);
-    } catch (e) { return null; }
   }
 
   // --- Firebase: usuários e conteúdo na nuvem ---
@@ -172,14 +139,7 @@
     return !!(window.authIgreja && authIgreja.currentUser);
   }
   function aguardarFirebase() {
-    return new Promise(function (resolve) {
-      if (!window.authIgreja) return resolve(false);
-      if (authIgreja.currentUser) return resolve(true);
-      var parar = authIgreja.onAuthStateChanged(function (u) {
-        parar(); resolve(!!u);
-      });
-      setTimeout(function () { resolve(!!authIgreja.currentUser); }, 3000);
-    });
+    return restaurarSessao().then(function (usuario) { return !!usuario; });
   }
   function listarUsuariosFirebase() {
     if (!window.dbIgreja) return Promise.resolve([]);
@@ -195,12 +155,13 @@
   function criarUsuarioFirebase(nome, senha, permissoes, temporaria, descricao) {
     // App secundário para não deslogar o administrador
     var secundario = firebase.initializeApp(window.FIREBASE_CONFIG, "secundario-" + Date.now());
+    var uid = null;
     return secundario.auth().createUserWithEmailAndPassword(emailDoUsuario(nome), senha)
-      .then(function () { return secundario.auth().signOut(); })
+      .then(function (cred) { uid = cred.user.uid; return secundario.auth().signOut(); })
       .then(function () { return secundario.delete(); })
       .then(function () {
         return dbIgreja.collection("usuarios").doc(nome.trim().toLowerCase())
-          .set({ usuario: nome.trim(), descricao: descricao || "", permissoes: permissoes, senhaTemporaria: !!temporaria });
+          .set({ usuario: nome.trim(), descricao: descricao || "", permissoes: permissoes, senhaTemporaria: !!temporaria, uid: uid });
       });
   }
   function salvarPermissoesFirebase(nome, permissoes, descricao) {
@@ -250,7 +211,7 @@
   var temporizador = null;
   var ultimoReset = 0;
   function agendarLogoff() {
-    if (!sessaoAtual()) return;
+    if (!sessaoMemoria) return;
     clearTimeout(temporizador);
     temporizador = setTimeout(function () {
       sair();
@@ -266,7 +227,6 @@
       agendarLogoff();
     }, { passive: true });
   });
-  agendarLogoff();
 
   // Formulário preenchido e não salvo: avisa ao sair (nada fica no aparelho)
   var formularioSujo = false;
@@ -281,15 +241,10 @@
   });
 
   window.IgrejaAuth = {
-    MASTER: MASTER,
-    lerUsuarios: lerUsuarios,
-    salvarUsuarios: salvarUsuarios,
-    todosUsuarios: todosUsuarios,
-    acharUsuario: acharUsuario,
-    hashSenha: hashSenha,
     entrar: entrar,
     sair: sair,
     sessaoAtual: sessaoAtual,
+    restaurarSessao: restaurarSessao,
     temPermissao: temPermissao,
     sessaoFirebase: sessaoFirebase,
     aguardarFirebase: aguardarFirebase,

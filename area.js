@@ -355,6 +355,8 @@
     });
   });
 
-  tentarMostrar(Auth.sessaoAtual());
-  carregarNuvem();
+  Auth.restaurarSessao().then(function (usuario) {
+    tentarMostrar(usuario);
+    carregarNuvem();
+  });
 })();

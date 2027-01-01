@@ -1,0 +1,126 @@
+rules_version = '2';
+
+// A Igreja — regras de segurança do Firestore (projeto a-igreja-15efb).
+// Este arquivo é a cópia oficial das regras: qualquer alteração no console
+// do Firebase deve ser refletida aqui, e vice-versa.
+//
+// Modelo:
+// - usuarios/{nome}: cadastro e permissões. Só administrador lista, cria,
+//   altera permissões e exclui. Cada usuário lê só o próprio documento e
+//   só pode desligar a própria marca de senha temporária depois de trocá-la
+//   — nunca alterar as próprias permissões.
+// - conteudo/{id}: vídeos/apostilas das áreas (forja, bae, enraizadas) só
+//   para quem tem a permissão da área ou é administrador; filmes são de
+//   leitura pública. Criar/editar/excluir conteúdo: só administrador.
+// - Todo o resto é negado, inclusive leitura sem login fora de filmes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() {
+      return request.auth != null;
+    }
+    function meuNome() {
+      return request.auth.token.email.split('@')[0];
+    }
+    function meuDoc() {
+      return get(/databases/$(database)/documents/usuarios/$(meuNome())).data;
+    }
+    function tenhoCadastro() {
+      return logado() &&
+        exists(/databases/$(database)/documents/usuarios/$(meuNome()));
+    }
+    // Cadastro amarrado à conta: se o documento tem uid, ele precisa ser o
+    // da conta logada (conta recriada com o mesmo nome não herda acesso).
+    function souEu() {
+      return tenhoCadastro() &&
+        (!('uid' in meuDoc()) || meuDoc().uid == request.auth.uid);
+    }
+    function permissoes() {
+      return meuDoc().permissoes;
+    }
+    function souAdmin() {
+      return souEu() && permissoes().admin == true;
+    }
+    function tenhoArea(area) {
+      return souEu() &&
+        (permissoes().admin == true ||
+         (area in permissoes() && permissoes()[area] == true));
+    }
+    function permissoesValidas(p) {
+      return p is map &&
+        p.keys().hasOnly(['forja', 'bae', 'enraizadas', 'admin']) &&
+        p.forja is bool && p.bae is bool &&
+        p.enraizadas is bool && p.admin is bool;
+    }
+    function textoValido(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    // ---------- usuários ----------
+    match /usuarios/{usuarioId} {
+      allow get: if souAdmin() || (logado() && usuarioId == meuNome());
+      allow list: if souAdmin();
+
+      allow create: if souAdmin()
+        && request.resource.data.keys().hasOnly(
+             ['usuario', 'descricao', 'permissoes', 'senhaTemporaria', 'uid'])
+        && request.resource.data.usuario == usuarioId
+        && textoValido(request.resource.data.descricao, 120)
+        && permissoesValidas(request.resource.data.permissoes)
+        && request.resource.data.senhaTemporaria is bool
+        && request.resource.data.uid is string
+        && request.resource.data.uid.size() >= 1;
+
+      // Administrador altera permissões/descrição e marca troca de senha.
+      // O administrador geral (douglas) nunca perde a permissão de admin.
+      // O próprio usuário só desliga a marca de senha temporária (true->false)
+      // depois de trocar a senha; nenhum outro campo pode mudar por ele.
+      allow update: if
+        (souAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['usuario', 'descricao', 'permissoes', 'senhaTemporaria'])
+          && request.resource.data.usuario == resource.data.usuario
+          && textoValido(request.resource.data.descricao, 120)
+          && permissoesValidas(request.resource.data.permissoes)
+          && request.resource.data.senhaTemporaria is bool
+          && (usuarioId != 'douglas'
+              || request.resource.data.permissoes.admin == true))
+        ||
+        (souEu() && usuarioId == meuNome()
+          && resource.data.senhaTemporaria == true
+          && request.resource.data.senhaTemporaria == false
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['senhaTemporaria']));
+
+      allow delete: if souAdmin()
+        && usuarioId != meuNome()
+        && usuarioId != 'douglas';
+    }
+
+    // ---------- conteúdo (áreas e filmes) ----------
+    function conteudoValido(d) {
+      return d.keys().hasOnly(['area', 'tipo', 'titulo', 'descricao', 'url', 'criadoEm'])
+        && d.area in ['forja', 'bae', 'enraizadas', 'filmes']
+        && d.tipo is string && d.tipo.size() >= 1 && d.tipo.size() <= 40
+        && d.titulo is string && d.titulo.size() >= 1 && d.titulo.size() <= 160
+        && textoValido(d.descricao, 5000)
+        && d.url is string && d.url.size() <= 500
+        && (d.url == '' || d.url.matches('^https://.*'))
+        && d.criadoEm is number;
+    }
+
+    match /conteudo/{conteudoId} {
+      // Filmes: leitura pública. Áreas: só com a permissão da área ou admin.
+      allow get, list: if resource.data.area == 'filmes'
+        || tenhoArea(resource.data.area);
+
+      allow create, update: if souAdmin() && conteudoValido(request.resource.data);
+      allow delete: if souAdmin();
+    }
+
+    // Todo o resto negado.
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}

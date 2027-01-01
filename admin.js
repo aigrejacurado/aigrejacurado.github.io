@@ -188,8 +188,8 @@
       erro.hidden = false;
       return;
     }
-    if (!editando && !senha) {
-      erro.textContent = "Informe uma senha para o novo usuário.";
+    if (!editando && senha.length < 10) {
+      erro.textContent = "A senha do novo usuário precisa de pelo menos 10 caracteres (ou use Gerar senha temporária).";
       erro.hidden = false;
       return;
     }
@@ -252,6 +252,7 @@
     document.getElementById("form-login").reset();
   });
 
-  var sessao = Auth.sessaoAtual();
-  if (sessao && Auth.temPermissao(sessao, "admin")) mostrarArea(sessao);
+  Auth.restaurarSessao().then(function (sessao) {
+    if (sessao && Auth.temPermissao(sessao, "admin")) mostrarArea(sessao);
+  });
 })();
