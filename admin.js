@@ -68,7 +68,7 @@
         btnRemover.addEventListener("click", function () {
           if (!confirm("Excluir o usuário " + u.usuario + "?")) return;
           if (!Auth.sessaoFirebase()) {
-            alert("Entre como Douglas (administrador da nuvem) para excluir.");
+            alert("Faça login novamente para excluir.");
             return;
           }
           if (editando === u.usuario) cancelarEdicao();
@@ -199,7 +199,7 @@
 
 
     if (!Auth.sessaoFirebase()) {
-      erro.textContent = "Entre como Douglas (administrador da nuvem) para salvar. Nada é salvo neste aparelho.";
+      erro.textContent = "Faça login novamente para salvar. Nada é salvo neste aparelho.";
       erro.hidden = false;
       return;
     }
